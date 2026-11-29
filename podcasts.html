@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Podcasts — hub.jayahos.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+    header { padding: 28px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .brand { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 24px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: color 0.2s ease; }
+    nav a:hover, nav a.active { color: var(--text); font-weight: 500; }
+    .hero { padding: 64px 0 48px; }
+    .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.82rem; font-weight: 500; margin-bottom: 18px; }
+    .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; line-height: 1.2; margin-bottom: 16px; }
+    .hero p { font-size: 1.08rem; color: var(--muted); max-width: 680px; }
+    section { padding: 48px 0; border-top: 1px solid var(--border); }
+    .section-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+    .section-title { font-size: 1.55rem; font-weight: 600; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: transform 0.2s ease, border-color 0.2s ease; text-decoration: none; display: block; }
+    .card:hover { transform: translateY(-2px); border-color: rgba(212, 163, 115, 0.35); }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+    footer { padding: 40px 0 60px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 0.88rem; }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="index.html" class="brand">hub<span>.</span>jayahos.com</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="books.html">Books</a>
+        <a href="movies.html">Movies</a>
+        <a href="music.html">Music</a>
+        <a href="podcasts.html" class="active">Podcasts</a>
+        <a href="https://jayahos.com" target="_blank" rel="noopener">jayahos.com ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" style="border-top: none;">
+        <span class="badge">🎙️ Podcasts</span>
+        <h1>पडकास्ट र संवाद</h1>
+        <p>गहिरा संवाद, विचार र कथाहरू।</p>
+      </section>
+
+      <section>
+        <div class="section-label">Global &amp; Current Affairs</div>
+        <h2 class="section-title">Political Podcasts</h2>
+        <div class="grid">
+          <a href="https://podcasts.apple.com/us/podcast/balance-of-power/id1450994745" target="_blank" rel="noopener" class="card">
+            <h3>Balance of Power ↗</h3>
+            <p>Bloomberg's global politics and policy analysis, Listen on Apple Podcasts</p>
+          </a>
+          <a href="https://podcasts.apple.com/us/channel/the-rest-is-politics-us/id6670314545?hasPaidContent=true" target="_blank" rel="noopener" class="card">
+            <h3>The Rest Is Politics US ↗</h3>
+            <p>US politics, elections, and sharp commentary, Listen on Apple Podcasts</p>
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-label">Narrative &amp; Audio</div>
+        <h2 class="section-title">Storytelling</h2>
+        <div class="grid">
+          <a href="https://podcasts.apple.com/us/podcast/the-moth/id275699983" target="_blank" rel="noopener" class="card">
+            <h3>The Moth ↗</h3>
+            <p>True stories told live without notes, Listen on Apple Podcasts</p>
+          </a>
+          <a href="https://www.youtube.com/@hernekatha" target="_blank" rel="noopener" class="card">
+            <h3>हेर्ने कथा (Herne Katha) ↗</h3>
+            <p>Podcasts, short films, and real-life documentaries from Nepal, Watch on YouTube</p>
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-label">Local Voices</div>
+        <h2 class="section-title">Nepali Podcasts</h2>
+        <div class="grid">
+          <a href="https://youtube.com/playlist?list=PLXFtKlqHUWJdQWoZaklgesYQWpNyJ0vqb&si=Ta-4XFttdtRjwIHl" target="_blank" rel="noopener" class="card">
+            <h3>अनि, अब (Ani, Aba) ↗</h3>
+            <p>नेपाली समाज, विचार र रोचक संवादहरू, Watch on YouTube</p>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© 2026 Vijaya Acharya · <a href="index.html">← Back to Hub</a></div>
+      <div>Built with clarity &amp; purpose.</div>
+    </footer>
+  </div>
+</body>
+</html>
