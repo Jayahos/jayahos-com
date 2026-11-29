@@ -32,7 +32,8 @@
     .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; line-height: 1.2; margin-bottom: 16px; }
     .hero p { font-size: 1.08rem; color: var(--muted); max-width: 680px; }
     section { padding: 48px 0; border-top: 1px solid var(--border); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; transition: transform 0.2s ease, border-color 0.2s ease; text-decoration: none; display: block; }
     .card:hover { transform: translateY(-2px); border-color: rgba(212, 163, 115, 0.35); }
     .card h3 { font-size: 1.1rem; margin-bottom: 10px; color: var(--accent); }
@@ -61,9 +62,9 @@
     <main>
       <section class="hero" style="border-top: none;">
         <span class="badge">✨ मेरो स्वाद र सोच</span>
-        <h1>यहाँ संगीत, चलचित्र र किताबहरू छन्, म तिनैमा एउटै कुरा खोज्छु।</h1>
+        <h1>यहाँ संगीत, चलचित्र, किताब र संवादहरू छन्, म यी सबैमा एउटै कुरा खोज्छु।</h1>
         <p>
-          संगीत, चलचित्र र किताबहरूमा म चमकभन्दा इमानदारी, बनावटभन्दा मौलिकता र मनोरञ्जनभन्दा गहिरो अनुभूति खोज्छु। आवाज होस् वा कथा, धुन होस् वा अभिनय, त्यसले आत्मालाई छुनुपर्छ।
+          संगीत, चलचित्र, किताब र संवादहरूमा म चमकभन्दा इमानदारी, बनावटभन्दा मौलिकता र मनोरञ्जनभन्दा गहिरो अनुभूति खोज्छु। आवाज होस् वा कथा, धुन होस् वा अभिनय, विचार होस् वा संवाद, त्यसले आत्मालाई छुनुपर्छ र सोचलाई फराकिलो बनाउनुपर्छ।
         </p>
       </section>
 
@@ -81,12 +82,16 @@
             <h3>📚 किताबमा</h3>
             <p>मानवीय संघर्ष, समाजको यथार्थ र अलिकति दर्शन। जसले मनलाई अलिकति गहिरो बनाउँछ।</p>
           </a>
+          <a href="podcasts.html" class="card">
+            <h3>🎙️ संवादमा</h3>
+            <p>राजनीति, अर्थतन्त्र, विज्ञान, दर्शन र समाजबारे खुला संवाद। जसले आफ्नै धारणामाथि प्रश्न गर्न र संसारलाई फरक दृष्टिकोणबाट बुझ्न सिकाउँछ।</p>
+          </a>
         </div>
       </section>
 
       <section>
         <div class="quote-box">
-          तिनैमा एउटै स्वाद छ: <strong>प्रामाणिक, गहिरो र इमानदार।</strong>
+          यी सबैमा एउटै स्वाद छ: <strong>प्रामाणिक, गहिरो र इमानदार।</strong>
         </div>
       </section>
     </main>
