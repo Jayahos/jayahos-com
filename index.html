@@ -329,12 +329,71 @@
         margin-top: 4px;
       }
     }
+
+    .jayahos-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .jayahos-mark {
+      width: 34px;
+      height: 34px;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .jayahos-wordmark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      transition: color 0.25s ease;
+    }
+    .jh-stroke {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: jhDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .jh-dot {
+      opacity: 0;
+      animation: jhFade 0.4s ease 0.55s forwards;
+    }
+    @keyframes jhDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes jhFade {
+      to { opacity: 1; }
+    }
+    .jayahos-brand:hover .jayahos-mark,
+    .jayahos-brand:active .jayahos-mark {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 8px rgba(212, 163, 115, 0.45));
+    }
+    .jayahos-brand:hover .jayahos-wordmark {
+      color: var(--accent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .jh-stroke { animation: none; stroke-dashoffset: 0; }
+      .jh-dot { animation: none; opacity: 1; }
+      .jayahos-mark { transition: none; }
+    }
   </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body>
   <div class="container">
     <header>
-      <a href="https://jayahos.com/" class="brand"><img src="logo.png" alt="Jayahos Hub" style="height: 36px; width: auto; display: block;" /></a>
+      <a href="https://jayahos.com/" class="jayahos-brand" aria-label="JayaHos Home">
+        <svg class="jayahos-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="var(--surface)" stroke="var(--accent)" stroke-opacity="0.35" stroke-width="2"/>
+          <path class="jh-stroke" d="M22 18V38C22 43.5228 17.5228 48 12 48" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="jh-stroke" d="M33 18V46M33 32H47M47 18V46" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="jh-dot" cx="22" cy="12" r="2.5" fill="var(--accent)"/>
+        </svg>
+        <span class="jayahos-wordmark">JayaHos</span>
+      </a>
       <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
       <nav id="main-nav">
         <a href="about.html">About</a>
