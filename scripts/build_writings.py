@@ -321,6 +321,8 @@ def render_post_html(post: dict, body_html: str) -> str:
     }}
   </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <script src="/assets/theme.js"></script>
 </head>
 <body>
   <div class="container">
@@ -334,7 +336,10 @@ def render_post_html(post: dict, body_html: str) -> str:
         </svg>
         <span class="jayahos-wordmark">JayaHos</span>
       </a>
-      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" onclick="toggleTheme()">☀️</button>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      </div>
       <nav id="main-nav">
         <a href="/about.html">About</a>
         <a href="/books.html">Books</a>

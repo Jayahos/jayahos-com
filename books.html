@@ -164,6 +164,8 @@
     }
   </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <script src="/assets/theme.js"></script>
 </head>
 <body>
   <div class="container">
@@ -177,7 +179,10 @@
         </svg>
         <span class="jayahos-wordmark">JayaHos</span>
       </a>
-      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" onclick="toggleTheme()">☀️</button>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      </div>
       <nav id="main-nav">
         <a href="books.html" class="active">Books</a>
         <a href="music.html">Music</a>
