@@ -125,9 +125,11 @@ def render_post_html(post: dict, body_html: str) -> str:
   <meta property="og:description" content="{desc}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{url}" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://jayahos.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{desc}" />
+  <meta name="twitter:image" content="https://jayahos.com/og-image.png" />
   <script type="application/ld+json">{ld_json}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
