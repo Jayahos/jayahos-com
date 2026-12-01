@@ -22,8 +22,30 @@ SITEMAP_PATH = ROOT / "sitemap.xml"
 BASE_URL = "https://jayahos.com"
 
 
-def md_to_html(md: str) -> str:
+def strip_md_markers(s: str) -> str:
+    return re.sub(r"[*_`#]", "", s).strip()
+
+
+def to_nepali_digits(s: str) -> str:
+    trans = str.maketrans("0123456789", "०१२३४५६७८९")
+    return s.translate(trans)
+
+
+def md_to_html(md: str, title: str = "", subtitle: str = "") -> str:
     lines = md.replace("\r\n", "\n").split("\n")
+
+    # Strip leading duplicate title / subtitle if they match metadata
+    idx = 0
+    while idx < len(lines) and not lines[idx].strip():
+        idx += 1
+    if idx < len(lines) and title and strip_md_markers(lines[idx]) == strip_md_markers(title):
+        idx += 1
+        while idx < len(lines) and not lines[idx].strip():
+            idx += 1
+        if idx < len(lines) and subtitle and strip_md_markers(lines[idx]) == strip_md_markers(subtitle):
+            idx += 1
+    lines = lines[idx:]
+
     out = []
     in_list = False
     list_tag = "ul"
@@ -34,7 +56,7 @@ def md_to_html(md: str) -> str:
         s = re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
         s = re.sub(
             r"\[([^\]]+)\]\(([^)]+)\)",
-            r'<a href="\2" target="_blank" rel="noopener">\1</a>',
+            r"<a href=\"\2\" target=\"_blank\" rel=\"noopener\">\1</a>",
             s,
         )
         return s
@@ -51,6 +73,11 @@ def md_to_html(md: str) -> str:
                 out.append(f"</{list_tag}>")
                 in_list = False
             out.append("<hr />")
+        elif line.startswith("#### "):
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append(f"<h4>{inline(line[5:])}</h4>")
         elif line.startswith("### "):
             if in_list:
                 out.append(f"</{list_tag}>")
@@ -61,17 +88,32 @@ def md_to_html(md: str) -> str:
                 out.append(f"</{list_tag}>")
                 in_list = False
             out.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line.startswith("# "):
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append(f"<h2>{inline(line[2:])}</h2>")
         elif line.startswith("> "):
             if in_list:
                 out.append(f"</{list_tag}>")
                 in_list = False
             out.append(f"<blockquote>{inline(line[2:])}</blockquote>")
-        elif line.startswith("- "):
-            if not in_list:
+        elif line.startswith("- ") or line.startswith("* "):
+            if not in_list or list_tag != "ul":
+                if in_list:
+                    out.append(f"</{list_tag}>")
                 list_tag = "ul"
                 out.append("<ul>")
                 in_list = True
             out.append(f"<li>{inline(line[2:])}</li>")
+        elif re.match(r"^\d+\.\s+", line):
+            if not in_list or list_tag != "ol":
+                if in_list:
+                    out.append(f"</{list_tag}>")
+                list_tag = "ol"
+                out.append("<ol>")
+                in_list = True
+            out.append(f"<li>{inline(re.sub(r"^\d+\.\s+", "", line))}</li>")
         else:
             if in_list:
                 out.append(f"</{list_tag}>")
@@ -95,6 +137,13 @@ def render_post_html(post: dict, body_html: str) -> str:
     author = html.escape(post.get("author", "Vijaya Acharya"))
     url = f"{BASE_URL}/writings/{slug}/"
     lang_code = "ne" if "नेपाली" in post.get("language", "") else "en"
+    if lang_code == "ne":
+        mins = re.search(r"(\d+)", reading_time)
+        if mins:
+            reading_time = f"{to_nepali_digits(mins.group(1))} मिनेटको पठन"
+        author_line = f"लेखक: {author}"
+    else:
+        author_line = f"By {author}" 
 
     ld_json = json.dumps(
         {
@@ -311,7 +360,7 @@ def render_post_html(post: dict, body_html: str) -> str:
         </div>
         <h1 class="post-title">{title}</h1>
         {subtitle_html}
-        <div class="post-author">By {author}</div>
+        <div class="post-author">{author_line}</div>
         <div class="prose">
         {body_html}
         </div>
@@ -380,7 +429,7 @@ def main() -> None:
         md_file = POSTS_SRC / f"{slug}.md"
         if not md_file.exists():
             raise FileNotFoundError(f"Missing Markdown file: {md_file}")
-        body_html = md_to_html(md_file.read_text(encoding="utf-8"))
+        body_html = md_to_html(md_file.read_text(encoding="utf-8"), post.get("title", ""), post.get("subtitle", ""))
         out_dir = WRITINGS_DIR / slug
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "index.html").write_text(
