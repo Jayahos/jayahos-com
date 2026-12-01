@@ -1,2 +1,2 @@
 # jayahos-hub
-Personal Hub for Lifework Manifesto, AI Automations, and Curated Tastes (hub.jayahos.com)
+Personal website for life, philosophy, writings, books, movies, music, podcasts, and ideas — [jayahos.com](https://jayahos.com)
