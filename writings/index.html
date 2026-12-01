@@ -276,7 +276,7 @@
           </div>
           <h2>${post.title}</h2>
           <p>${post.description}</p>
-          <a class="read-more" href="post.html?slug=${encodeURIComponent(post.slug)}">Read More →</a>
+          <a class="read-more" href="/writings/${encodeURIComponent(post.slug)}/">Read More →</a>
         </article>
       `).join("");
     }

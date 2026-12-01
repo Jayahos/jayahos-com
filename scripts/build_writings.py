@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""
+Static site generator for jayahos.com/writings/.
+Reads writings/posts.json and writings/posts/<slug>.md, generates:
+  - writings/<slug>/index.html (with SEO, Open Graph, JSON-LD, and full layout)
+  - sitemap.xml at repository root
+Zero external dependencies (Python 3 stdlib only).
+"""
+
+import html
+import json
+import os
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WRITINGS_DIR = ROOT / "writings"
+POSTS_JSON = WRITINGS_DIR / "posts.json"
+POSTS_SRC = WRITINGS_DIR / "posts"
+SITEMAP_PATH = ROOT / "sitemap.xml"
+
+BASE_URL = "https://jayahos.com"
+
+
+def md_to_html(md: str) -> str:
+    lines = md.replace("\r\n", "\n").split("\n")
+    out = []
+    in_list = False
+    list_tag = "ul"
+
+    def inline(s: str) -> str:
+        s = html.escape(s, quote=False)
+        s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+        s = re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
+        s = re.sub(
+            r"\[([^\]]+)\]\(([^)]+)\)",
+            r'<a href="\2" target="_blank" rel="noopener">\1</a>',
+            s,
+        )
+        return s
+
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            continue
+        if line == "---":
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append("<hr />")
+        elif line.startswith("### "):
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append(f"<h3>{inline(line[4:])}</h3>")
+        elif line.startswith("## "):
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line.startswith("> "):
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append(f"<blockquote>{inline(line[2:])}</blockquote>")
+        elif line.startswith("- "):
+            if not in_list:
+                list_tag = "ul"
+                out.append("<ul>")
+                in_list = True
+            out.append(f"<li>{inline(line[2:])}</li>")
+        else:
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append(f"<p>{inline(line)}</p>")
+
+    if in_list:
+        out.append(f"</{list_tag}>")
+    return "\n        ".join(out)
+
+
+def render_post_html(post: dict, body_html: str) -> str:
+    slug = post["slug"]
+    title = html.escape(post["title"])
+    subtitle = html.escape(post.get("subtitle", ""))
+    desc = html.escape(post.get("description", ""))
+    category = html.escape(post.get("category", "Essays"))
+    language = html.escape(post.get("language", "English"))
+    date = html.escape(post.get("date", ""))
+    reading_time = html.escape(post.get("readingTime", ""))
+    author = html.escape(post.get("author", "Vijaya Acharya"))
+    url = f"{BASE_URL}/writings/{slug}/"
+    lang_code = "ne" if "नेपाली" in post.get("language", "") else "en"
+
+    ld_json = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": post["title"],
+            "description": post.get("description", ""),
+            "author": {"@type": "Person", "name": post.get("author", "Vijaya Acharya")},
+            "datePublished": post.get("date", ""),
+            "inLanguage": lang_code,
+            "mainEntityOfPage": url,
+            "url": url,
+        },
+        ensure_ascii=False,
+    )
+
+    subtitle_html = f'<p class="post-subtitle">{subtitle}</p>' if subtitle else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="{lang_code}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title} — jayahos.com</title>
+  <meta name="description" content="{desc}" />
+  <link rel="canonical" href="{url}" />
+  <meta property="og:title" content="{title}" />
+  <meta property="og:description" content="{desc}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="{url}" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="{title}" />
+  <meta name="twitter:description" content="{desc}" />
+  <script type="application/ld+json">{ld_json}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {{
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.12);
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }}
+    .container {{ max-width: 920px; margin: 0 auto; padding: 0 24px; }}
+    header {{
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }}
+    .brand {{ font-weight: 600; font-size: 1.05rem; color: var(--text); text-decoration: none; }}
+    nav {{ display: flex; gap: 24px; flex-wrap: wrap; }}
+    nav a {{ color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: color 0.2s ease; }}
+    nav a:hover, nav a.active {{ color: var(--text); font-weight: 500; }}
+    .menu-toggle {{
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }}
+    @media (max-width: 768px) {{
+      header {{ position: relative; }}
+      .menu-toggle {{ display: inline-flex; }}
+      nav {{
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 16px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border);
+      }}
+      nav.open {{ display: flex; }}
+      nav a {{ display: block; padding: 10px 12px; border-radius: 10px; font-size: 1rem; }}
+      nav a.nav-highlight {{ background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-top: 4px; }}
+    }}
+    .reader {{ max-width: 680px; margin: 0 auto; padding: 56px 0 72px; }}
+    .back-link {{ display: inline-block; color: var(--muted); text-decoration: none; font-size: 0.9rem; margin-bottom: 28px; }}
+    .back-link:hover {{ color: var(--accent); }}
+    .post-meta {{ display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; align-items: center; }}
+    .post-cat {{ color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.78rem; }}
+    .post-title {{ font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 600; line-height: 1.22; margin-bottom: 12px; }}
+    .post-subtitle {{ font-size: 1.15rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }}
+    .post-author {{ font-size: 0.92rem; color: var(--muted); padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }}
+    .prose {{ font-size: 1.06rem; line-height: 1.85; color: var(--text); }}
+    .prose h2 {{ font-family: 'Playfair Display', Georgia, serif; font-size: 1.55rem; margin: 36px 0 14px; color: var(--text); }}
+    .prose h3 {{ font-size: 1.2rem; margin: 28px 0 12px; color: var(--text); }}
+    .prose p {{ margin-bottom: 22px; }}
+    .prose blockquote {{ border-left: 3px solid var(--accent); padding: 12px 20px; margin: 26px 0; background: var(--surface); border-radius: 0 10px 10px 0; font-style: italic; color: var(--text); }}
+    .prose ul, .prose ol {{ margin: 0 0 22px 24px; }}
+    .prose li {{ margin-bottom: 8px; }}
+    .prose a {{ color: var(--accent); text-decoration: underline; }}
+    .prose hr {{ border: none; border-top: 1px solid var(--border); margin: 36px 0; }}
+    .share-bar {{ margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }}
+    .btn-copy {{ background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; }}
+    .btn-copy:hover {{ border-color: var(--accent); background: var(--surface-hover); }}
+    footer {{ padding: 40px 0 60px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 0.88rem; }}
+    footer a {{ color: var(--text); text-decoration: none; }}
+    footer a:hover {{ color: var(--accent); }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="https://jayahos.com/" class="brand"><img src="../../logo.png" alt="Jayahos Hub" style="height: 36px; width: auto; display: block;" /></a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      <nav id="main-nav">
+        <a href="/about.html">About</a>
+        <a href="/books.html">Books</a>
+        <a href="/movies.html">Movies</a>
+        <a href="/music.html">Music</a>
+        <a href="/podcasts.html">Podcasts</a>
+        <a href="/writings/" class="active">Writings</a>
+        <a href="https://portfolio.jayahos.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
+      </nav>
+    </header>
+
+    <main class="reader">
+      <a href="/writings/" class="back-link">← Back to Writings</a>
+      <article>
+        <div class="post-meta">
+          <span class="post-cat">{category}</span>
+          <span>·</span>
+          <span>{language}</span>
+          <span>·</span>
+          <time datetime="{date}">{date}</time>
+          <span>·</span>
+          <span>{reading_time}</span>
+        </div>
+        <h1 class="post-title">{title}</h1>
+        {subtitle_html}
+        <div class="post-author">By {author}</div>
+        <div class="prose">
+        {body_html}
+        </div>
+        <div class="share-bar">
+          <a href="/writings/" class="back-link" style="margin-bottom: 0;">← Back to Writings</a>
+          <button id="copy-btn" class="btn-copy" onclick="copyLink()">Copy Article Link</button>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <div>© 2026 Vijaya Acharya · <a href="/writings/">← Back to Writings</a></div>
+      <div>Built with clarity &amp; purpose.</div>
+    </footer>
+  </div>
+
+  <script>
+    function toggleMenu() {{
+      const nav = document.getElementById("main-nav");
+      const btn = document.getElementById("menu-toggle");
+      const isOpen = nav.classList.toggle("open");
+      btn.textContent = isOpen ? "×" : "☰";
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }}
+    function copyLink() {{
+      navigator.clipboard.writeText(window.location.href).then(() => {{
+        const btn = document.getElementById("copy-btn");
+        if (btn) {{
+          btn.textContent = "Link Copied ✓";
+          setTimeout(() => {{ btn.textContent = "Copy Article Link"; }}, 2000);
+        }}
+      }});
+    }}
+  </script>
+</body>
+</html>
+"""
+
+
+def build_sitemap(posts: list) -> None:
+    urls = [
+        f"{BASE_URL}/",
+        f"{BASE_URL}/about.html",
+        f"{BASE_URL}/books.html",
+        f"{BASE_URL}/movies.html",
+        f"{BASE_URL}/music.html",
+        f"{BASE_URL}/podcasts.html",
+        f"{BASE_URL}/writings/",
+    ]
+    for p in posts:
+        urls.append(f"{BASE_URL}/writings/{p['slug']}/")
+
+    items = "\n".join(f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls)
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{items}
+</urlset>
+"""
+    SITEMAP_PATH.write_text(xml, encoding="utf-8")
+
+
+def main() -> None:
+    posts = json.loads(POSTS_JSON.read_text(encoding="utf-8"))
+    for post in posts:
+        slug = post["slug"]
+        md_file = POSTS_SRC / f"{slug}.md"
+        if not md_file.exists():
+            raise FileNotFoundError(f"Missing Markdown file: {md_file}")
+        body_html = md_to_html(md_file.read_text(encoding="utf-8"))
+        out_dir = WRITINGS_DIR / slug
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "index.html").write_text(
+            render_post_html(post, body_html), encoding="utf-8"
+        )
+        print(f"Built: writings/{slug}/index.html")
+
+    build_sitemap(posts)
+    print(f"Updated: sitemap.xml ({len(posts)} articles)")
+
+
+if __name__ == "__main__":
+    main()
