@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writing — jayahos.com</title>
+  <meta name="description" content="A piece from Writings on jayahos.com by Vijaya Acharya." />
+  <link rel="canonical" href="https://jayahos.com/writings/" />
+  <meta property="og:title" content="Writings — Vijaya Acharya" />
+  <meta property="og:type" content="article" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand { font-weight: 600; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    nav { display: flex; gap: 24px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: color 0.2s ease; }
+    nav a:hover, nav a.active { color: var(--text); font-weight: 500; }
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 768px) {
+      header { position: relative; }
+      .menu-toggle { display: inline-flex; }
+      nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 16px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      nav.open { display: flex; }
+      nav a { display: block; padding: 10px 12px; border-radius: 10px; font-size: 1rem; }
+      nav a.nav-highlight { background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-top: 4px; }
+    }
+
+    .reader { max-width: 680px; margin: 0 auto; padding: 56px 0 72px; }
+    .back-link {
+      display: inline-block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+    .back-link:hover { color: var(--accent); }
+    .post-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .post-cat {
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.78rem;
+    }
+    .post-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.22;
+      margin-bottom: 12px;
+    }
+    .post-subtitle {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .post-author {
+      font-size: 0.92rem;
+      color: var(--muted);
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+
+    .prose { font-size: 1.06rem; line-height: 1.85; color: var(--text); }
+    .prose h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      margin: 36px 0 14px;
+      color: var(--text);
+    }
+    .prose h3 { font-size: 1.2rem; margin: 28px 0 12px; color: var(--text); }
+    .prose p { margin-bottom: 22px; }
+    .prose blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 12px 20px;
+      margin: 26px 0;
+      background: var(--surface);
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+      color: var(--text);
+    }
+    .prose ul, .prose ol { margin: 0 0 22px 24px; }
+    .prose li { margin-bottom: 8px; }
+    .prose a { color: var(--accent); text-decoration: underline; }
+    .prose hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+    .share-bar {
+      margin-top: 48px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .btn-copy {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn-copy:hover { border-color: var(--accent); background: var(--surface-hover); }
+
+    footer {
+      padding: 40px 0 60px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="https://jayahos.com/" class="brand"><img src="../logo.png" alt="Jayahos Hub" style="height: 36px; width: auto; display: block;" /></a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      <nav id="main-nav">
+        <a href="../about.html">About</a>
+        <a href="../books.html">Books</a>
+        <a href="../movies.html">Movies</a>
+        <a href="../music.html">Music</a>
+        <a href="../podcasts.html">Podcasts</a>
+        <a href="/writings/" class="active">Writings</a>
+        <a href="https://portfolio.jayahos.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
+      </nav>
+    </header>
+
+    <main class="reader" id="reader">
+      <a href="/writings/" class="back-link">← Back to Writings</a>
+      <div id="post-content">
+        <p style="color: var(--muted);">Loading...</p>
+      </div>
+    </main>
+
+    <footer>
+      <div>© 2026 Vijaya Acharya · <a href="/writings/">← Back to Writings</a></div>
+      <div>Built with clarity &amp; purpose.</div>
+    </footer>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      const nav = document.getElementById("main-nav");
+      const btn = document.getElementById("menu-toggle");
+      const isOpen = nav.classList.toggle("open");
+      btn.textContent = isOpen ? "×" : "☰";
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+
+    function renderMarkdown(md) {
+      const lines = md.replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let inList = false;
+      let listTag = "ul";
+
+      const inline = (s) => s
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) {
+          if (inList) { html += `</${listTag}>`; inList = false; }
+          continue;
+        }
+        if (line === "---") {
+          if (inList) { html += `</${listTag}>`; inList = false; }
+          html += "<hr />";
+        } else if (line.startsWith("### ")) {
+          if (inList) { html += `</${listTag}>`; inList = false; }
+          html += `<h3>${inline(line.slice(4))}</h3>`;
+        } else if (line.startsWith("## ")) {
+          if (inList) { html += `</${listTag}>`; inList = false; }
+          html += `<h2>${inline(line.slice(3))}</h2>`;
+        } else if (line.startsWith("> ")) {
+          if (inList) { html += `</${listTag}>`; inList = false; }
+          html += `<blockquote>${inline(line.slice(2))}</blockquote>`;
+        } else if (line.startsWith("- ")) {
+          if (!inList) { listTag = "ul"; html += "<ul>"; inList = true; }
+          html += `<li>${inline(line.slice(2))}</li>`;
+        } else {
+          if (inList) { html += `</${listTag}>`; inList = false; }
+          html += `<p>${inline(line)}</p>`;
+        }
+      }
+      if (inList) html += `</${listTag}>`;
+      return html;
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = document.getElementById("copy-btn");
+        if (btn) {
+          btn.textContent = "Link Copied ✓";
+          setTimeout(() => { btn.textContent = "Copy Article Link"; }, 2000);
+        }
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("slug");
+
+    if (!slug) {
+      document.getElementById("post-content").innerHTML = `<p style="color: var(--muted);">No article specified. <a href="/writings/" style="color: var(--accent);">Return to Writings</a>.</p>`;
+    } else {
+      Promise.all([
+        fetch("posts.json").then(r => r.json()),
+        fetch(`posts/${encodeURIComponent(slug)}.md`).then(r => {
+          if (!r.ok) throw new Error("Not found");
+          return r.text();
+        })
+      ])
+      .then(([posts, md]) => {
+        const meta = posts.find(p => p.slug === slug);
+        if (!meta) throw new Error("Metadata not found");
+
+        document.title = `${meta.title} — jayahos.com`;
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.href = `https://jayahos.com/writings/post.html?slug=${encodeURIComponent(slug)}`;
+
+        document.getElementById("post-content").innerHTML = `
+          <article>
+            <div class="post-meta">
+              <span class="post-cat">${meta.category}</span>
+              <span>·</span>
+              <span>${meta.language}</span>
+              <span>·</span>
+              <time datetime="${meta.date}">${meta.date}</time>
+              <span>·</span>
+              <span>${meta.readingTime}</span>
+            </div>
+            <h1 class="post-title">${meta.title}</h1>
+            ${meta.subtitle ? `<p class="post-subtitle">${meta.subtitle}</p>` : ""}
+            <div class="post-author">By ${meta.author || "Vijaya Acharya"}</div>
+            <div class="prose">${renderMarkdown(md)}</div>
+            <div class="share-bar">
+              <a href="/writings/" class="back-link" style="margin-bottom: 0;">← Back to Writings</a>
+              <button id="copy-btn" class="btn-copy" onclick="copyLink()">Copy Article Link</button>
+            </div>
+          </article>
+        `;
+      })
+      .catch(() => {
+        document.getElementById("post-content").innerHTML = `<p style="color: var(--muted);">Article not found. <a href="/writings/" style="color: var(--accent);">Return to Writings</a>.</p>`;
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writings — jayahos.com</title>
+  <meta name="description" content="Exploring life, philosophy, society, and the questions in between. Essays, reflections, articles, and thoughts by Vijaya Acharya." />
+  <link rel="canonical" href="https://jayahos.com/writings/" />
+  <meta property="og:title" content="Writings — Vijaya Acharya" />
+  <meta property="og:description" content="Exploring life, philosophy, society, and the questions in between." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jayahos.com/writings/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand { font-weight: 600; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    nav { display: flex; gap: 24px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: color 0.2s ease; }
+    nav a:hover, nav a.active { color: var(--text); font-weight: 500; }
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 768px) {
+      header { position: relative; }
+      .menu-toggle { display: inline-flex; }
+      nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 16px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      nav.open { display: flex; }
+      nav a { display: block; padding: 10px 12px; border-radius: 10px; font-size: 1rem; }
+      nav a.nav-highlight { background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-top: 4px; }
+    }
+
+    .hero { padding: 64px 0 40px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .hero p { font-size: 1.08rem; color: var(--muted); max-width: 640px; }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 24px 0 32px;
+      border-top: 1px solid var(--border);
+    }
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.2); }
+    .filter-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(212, 163, 115, 0.4);
+    }
+
+    .writings-list { display: flex; flex-direction: column; gap: 18px; padding-bottom: 64px; }
+    .writing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .writing-card:hover { border-color: rgba(212, 163, 115, 0.35); transform: translateY(-2px); }
+    .writing-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .writing-cat {
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.76rem;
+    }
+    .writing-card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .writing-card p { color: var(--muted); font-size: 0.96rem; margin-bottom: 16px; }
+    .read-more {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .read-more:hover { text-decoration: underline; }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 48px 28px;
+      text-align: center;
+    }
+    .empty-state h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .empty-state p { color: var(--muted); max-width: 480px; margin: 0 auto; font-size: 0.96rem; }
+
+    footer {
+      padding: 40px 0 60px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="https://jayahos.com/" class="brand"><img src="../logo.png" alt="Jayahos Hub" style="height: 36px; width: auto; display: block;" /></a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      <nav id="main-nav">
+        <a href="../about.html">About</a>
+        <a href="../books.html">Books</a>
+        <a href="../movies.html">Movies</a>
+        <a href="../music.html">Music</a>
+        <a href="../podcasts.html">Podcasts</a>
+        <a href="/writings/" class="active">Writings</a>
+        <a href="https://portfolio.jayahos.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="badge">✍️ Personal Publishing</span>
+        <h1>Writings</h1>
+        <p>Exploring life, philosophy, society, and the questions in between.</p>
+      </section>
+
+      <div class="filters" role="tablist" aria-label="Filter writings by category">
+        <button class="filter-btn active" data-category="All">All</button>
+        <button class="filter-btn" data-category="Essays">Essays</button>
+        <button class="filter-btn" data-category="Reflections">Reflections</button>
+        <button class="filter-btn" data-category="Articles">Articles</button>
+        <button class="filter-btn" data-category="Thoughts">Thoughts</button>
+      </div>
+
+      <section class="writings-list" id="writings-list" aria-live="polite"></section>
+    </main>
+
+    <footer>
+      <div>© 2026 Vijaya Acharya · <a href="https://jayahos.com/">← Back to Hub</a></div>
+      <div>Built with clarity &amp; purpose.</div>
+    </footer>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      const nav = document.getElementById("main-nav");
+      const btn = document.getElementById("menu-toggle");
+      const isOpen = nav.classList.toggle("open");
+      btn.textContent = isOpen ? "×" : "☰";
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+
+    let allPosts = [];
+    let currentCategory = "All";
+
+    function renderPosts() {
+      const container = document.getElementById("writings-list");
+      const filtered = currentCategory === "All"
+        ? allPosts
+        : allPosts.filter(p => (p.category || "").toLowerCase() === currentCategory.toLowerCase());
+
+      if (filtered.length === 0) {
+        const msg = allPosts.length === 0
+          ? "The first piece is on its way. This space is ready for essays, reflections, and quiet questions."
+          : `No writings published under "${currentCategory}" yet.`;
+        container.innerHTML = `
+          <div class="empty-state">
+            <h2>Nothing here yet</h2>
+            <p>${msg}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(post => `
+        <article class="writing-card">
+          <div class="writing-meta">
+            <span class="writing-cat">${post.category}</span>
+            <span>·</span>
+            <span>${post.language}</span>
+            <span>·</span>
+            <time datetime="${post.date}">${post.date}</time>
+            <span>·</span>
+            <span>${post.readingTime}</span>
+          </div>
+          <h2>${post.title}</h2>
+          <p>${post.description}</p>
+          <a class="read-more" href="post.html?slug=${encodeURIComponent(post.slug)}">Read More →</a>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.dataset.category;
+        renderPosts();
+      });
+    });
+
+    fetch("posts.json")
+      .then(r => r.json())
+      .then(data => {
+        allPosts = (data || []).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        renderPosts();
+      })
+      .catch(() => {
+        allPosts = [];
+        renderPosts();
+      });
+  </script>
+</body>
+</html>
