@@ -1,5 +1,16 @@
 [
   {
+    "slug": "why-i-stopped-using-antigravity-in-one-giant-chat",
+    "title": "Why I Stopped Using Antigravity in One Giant Chat",
+    "subtitle": "Splitting work into clear roles, checks, and human approval.",
+    "author": "Vijaya Acharya",
+    "category": "Articles",
+    "language": "English",
+    "date": "2026-12-02",
+    "readingTime": "3 min read",
+    "description": "How splitting Antigravity into four simple roles—Director, Planner, Auditor, and Engineer—helped a non-developer catch bugs early and keep projects safe."
+  },
+  {
     "slug": "building-without-fear-of-usage-limits",
     "title": "Building Without the Fear of Usage Limits: Claude vs. Antigravity",
     "subtitle": "Why the freedom to experiment matters as much as AI intelligence.",
