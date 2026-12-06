@@ -56,7 +56,7 @@ def md_to_html(md: str, title: str = "", subtitle: str = "") -> str:
         s = re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
         s = re.sub(
             r"\[([^\]]+)\]\(([^)]+)\)",
-            r"<a href=\"\2\" target=\"_blank\" rel=\"noopener\">\1</a>",
+            r'<a href="\2" target="_blank" rel="noopener">\1</a>',
             s,
         )
         return s
