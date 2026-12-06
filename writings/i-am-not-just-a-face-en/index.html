@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I Am Not Just a Face — jayahos.com</title>
+  <meta name="description" content="A personal philosophical journey from the face in the mirror and childhood memories to artificial intelligence, moral action, free will, and the quiet search for the self." />
+  <link rel="canonical" href="https://jayahos.com/writings/i-am-not-just-a-face-en/" />
+  <meta property="og:title" content="I Am Not Just a Face" />
+  <meta property="og:description" content="A personal philosophical journey from the face in the mirror and childhood memories to artificial intelligence, moral action, free will, and the quiet search for the self." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://jayahos.com/writings/i-am-not-just-a-face-en/" />
+  <meta property="og:image" content="https://jayahos.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="I Am Not Just a Face" />
+  <meta name="twitter:description" content="A personal philosophical journey from the face in the mirror and childhood memories to artificial intelligence, moral action, free will, and the quiet search for the self." />
+  <meta name="twitter:image" content="https://jayahos.com/og-image.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "I Am Not Just a Face", "description": "A personal philosophical journey from the face in the mirror and childhood memories to artificial intelligence, moral action, free will, and the quiet search for the self.", "author": {"@type": "Person", "name": "Vijaya Acharya"}, "datePublished": "2026-12-06", "inLanguage": "en", "mainEntityOfPage": "https://jayahos.com/writings/i-am-not-just-a-face-en/", "url": "https://jayahos.com/writings/i-am-not-just-a-face-en/"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand { font-weight: 600; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    nav { display: flex; gap: 24px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: color 0.2s ease; }
+    nav a:hover, nav a.active { color: var(--text); font-weight: 500; }
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 768px) {
+      header { position: relative; }
+      .menu-toggle { display: inline-flex; }
+      nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 16px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      nav.open { display: flex; }
+      nav a { display: block; padding: 10px 12px; border-radius: 10px; font-size: 1rem; }
+      nav a.nav-highlight { background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-top: 4px; }
+    }
+    .reader { max-width: 680px; margin: 0 auto; padding: 56px 0 72px; }
+    .back-link { display: inline-block; color: var(--muted); text-decoration: none; font-size: 0.9rem; margin-bottom: 28px; }
+    .back-link:hover { color: var(--accent); }
+    .post-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; align-items: center; }
+    .post-cat { color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.78rem; }
+    .post-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 600; line-height: 1.22; margin-bottom: 12px; }
+    .post-subtitle { font-size: 1.15rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    .post-author { font-size: 0.92rem; color: var(--muted); padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }
+    .prose { font-size: 1.06rem; line-height: 1.85; color: var(--text); }
+    .prose h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.55rem; margin: 36px 0 14px; color: var(--text); }
+    .prose h3 { font-size: 1.2rem; margin: 28px 0 12px; color: var(--text); }
+    .prose p { margin-bottom: 22px; }
+    .prose blockquote { border-left: 3px solid var(--accent); padding: 12px 20px; margin: 26px 0; background: var(--surface); border-radius: 0 10px 10px 0; font-style: italic; color: var(--text); }
+    .prose ul, .prose ol { margin: 0 0 22px 24px; }
+    .prose li { margin-bottom: 8px; }
+    .prose a { color: var(--accent); text-decoration: underline; }
+    .prose hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+    .share-bar { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .btn-copy { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; }
+    .btn-copy:hover { border-color: var(--accent); background: var(--surface-hover); }
+    footer { padding: 40px 0 60px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 0.88rem; }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    .jayahos-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .jayahos-mark {
+      width: 34px;
+      height: 34px;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .jayahos-wordmark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      transition: color 0.25s ease;
+    }
+    .jh-stroke {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: jhDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .jh-dot {
+      opacity: 0;
+      animation: jhFade 0.4s ease 0.55s forwards;
+    }
+    @keyframes jhDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes jhFade {
+      to { opacity: 1; }
+    }
+    .jayahos-brand:hover .jayahos-mark,
+    .jayahos-brand:active .jayahos-mark {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 8px rgba(212, 163, 115, 0.45));
+    }
+    .jayahos-brand:hover .jayahos-wordmark {
+      color: var(--accent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .jh-stroke { animation: none; stroke-dashoffset: 0; }
+      .jh-dot { animation: none; opacity: 1; }
+      .jayahos-mark { transition: none; }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <script src="/assets/theme.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="https://jayahos.com/" class="jayahos-brand" aria-label="JayaHos Home">
+        <svg class="jayahos-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="var(--surface)" stroke="var(--accent)" stroke-opacity="0.35" stroke-width="2"/>
+          <path class="jh-stroke" d="M22 18V38C22 43.5228 17.5228 48 12 48" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="jh-stroke" d="M33 18V46M33 32H47M47 18V46" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="jh-dot" cx="22" cy="12" r="2.5" fill="var(--accent)"/>
+        </svg>
+        <span class="jayahos-wordmark">JayaHos</span>
+      </a>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" onclick="toggleTheme()">☀️</button>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+      </div>
+      <nav id="main-nav">
+        <a href="/about.html">About</a>
+        <a href="/books.html">Books</a>
+        <a href="/movies.html">Movies</a>
+        <a href="/music.html">Music</a>
+        <a href="/podcasts.html">Podcasts</a>
+        <a href="/writings/" class="active">Writings</a>
+        <a href="https://portfolio.jayahos.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
+      </nav>
+    </header>
+
+    <main class="reader">
+      <a href="/writings/" class="back-link">← Back to Writings</a>
+      <article>
+        <div class="post-meta">
+          <span class="post-cat">Essays</span>
+          <span>·</span>
+          <span>English</span>
+          <span>·</span>
+          <time datetime="2026-12-06">2026-12-06</time>
+          <span>·</span>
+          <span>12 min read</span>
+        </div>
+        <h1 class="post-title">I Am Not Just a Face</h1>
+        <p class="post-subtitle">In Search of the “I” Through the Mirror, Memory, and Artificial Intelligence</p>
+        <div class="post-author">By Vijaya Acharya</div>
+        <div class="prose">
+        <h3><strong>A Cold Morning and the Mirror’s Doubt</strong></h3>
+        <p>One morning, wiping the mist from the windowpane, I thought that this day, too, would be just like the past nine years. Over those nine years, I passed from my twenties into my late thirties. Lines began to appear on my forehead, and on video calls I watched my mother grow older. Waking in the morning, packing my meal into a bag, and rushing off to work became my daily routine. Today, that same cycle would repeat: a little reading, a little thinking, the rush of work, and when night fell, setting aside until tomorrow whatever remained to be thought through and going to sleep.</p>
+        <p>These days, I enjoy playing with artificial intelligence. Playing, in the sense that I do not always open it simply to assign a task. Sometimes I ask it questions whose answers I do not know myself. At other times, I send a reply from one artificial intelligence to another and sit reading their agreements and disagreements. When an idea I have believed for years is suddenly called into question, it fills me with a quiet delight. That sudden discovery, <em>Oh, one can think of it like this too? Why couldn’t my mind see it sooner?</em> is a moment of true joy.</p>
+        <p>After washing my face, I stood before the mirror. I was studying the marks age had been leaving there. The lines on my forehead had not been so clear before. The skin beneath my eyes was changing, too. Strangely enough, even after so much had altered, that face still felt like my own. Even though the face in the mirror bore scarcely any likeness to the face in that childhood photograph, where I posed with my brother in black pants, a gray T-shirt, and a Dhaka topi beneath the sour citrus tree beside our courtyard, I called both faces my own. For a long moment, I gazed into my own eyes in the mirror. And then a strange thought crossed my mind.</p>
+        <p>What if one day this face no longer felt like mine? What if my mind made me feel that the person in the mirror was not me, but someone from another universe? My eyes would say one thing, my feelings another. Which would I believe then?</p>
+        <p>Returning to my room, I turned on my computer and put this question to two artificial intelligences. I shared the first one’s reply with the second, and sent the second’s rebuttal back to the first. At first it was just a simple experiment, but as the conversation lengthened, I forgot myself and got lost in their questions. One moment I would read an answer and nod in agreement. When the next reply arrived, I would begin to doubt the idea I had just accepted and swing over to the other side. Between them, those two AIs had turned me into a pendulum.</p>
+        <p>That day, I tried to relive their arguments and counterarguments as thoughts of my own. The words written here are fragments of that conversation. In it, I am the one asking the questions, I am also the one doubting my own answers, and artificial intelligence is my companion.</p>
+        <h3><strong>The Distance Between Feeling and Truth</strong></h3>
+        <p>My first thought was that I ought to trust my eyes. After all, I have been seeing that same face in the mirror for years.</p>
+        <p>But how simple it is to conclude that the eyes see! The eyes merely receive light. It is my brain that shapes it into a face. And it is that same brain that creates the feeling that the face is not mine. Between two witnesses from the same house, which one should I trust more?</p>
+        <p>I raised my hand. The man inside the mirror raised his hand, too. My lips moved; his moved as well. My memory, my bodily sensations, and past photographs all told me that the face was mine. I was, through and through, myself. It would not have been wise to reject all that evidence because of one strange feeling, though that did not make the feeling false either. It was true enough that the face felt unfamiliar. My conclusion that this unknown figure had come from another universe, however, could well be wrong.</p>
+        <p>Perhaps many times in my life I had mistaken my feelings for truth in just this way. Simply because something frightened me, I had assumed it was dangerous. My emotions were not false, but the stories they told me had not always been true. This thought left me slightly uneasy, because doubt was no longer confined to the mirror. It had begun to spread into my past as well.</p>
+        <p>I closed my eyes. The face was gone. Still, the feeling that I existed did not vanish. Then I am not just a face.</p>
+        <h3><strong>Are My Memories My Identity, Then?</strong></h3>
+        <p>I have forgotten much of my childhood. But I still remember walking along the side railings of the old bridge at Kalipul over the Kaligandaki River, where a stranger scolded me and reminded me of my father. Had I fallen, I could have died, and at that time my father was no longer in this world. I took it as my late father himself warning me. Even today, I am not certain whether it was truly his caution, or simply the meaning my mind gave to that event.</p>
+        <p>I do not remember the face of my eldest grandmother, who used to scold me as “Aimane,” yet I remember her calling me by that name. Nobody else who knew me by it remains in this world either. Now I am Aimane to no one, though in my own memory I am still Aimane.</p>
+        <p>Just as my father lives on in my memories, I too must be alive in someone else’s memory. If those people die before I do, does some part of my existence end with them? Perhaps no one else in this world knew me to the depth my father did. When he passed away, did that distinct self vanish forever, too? Until now, I had searched for myself only within my own consciousness and memories, when in truth a large share of my identity also rests in the memories other people hold of me.</p>
+        <p>I cannot even recall clearly the faces of people who were once deeply dear to me. Does that mean a fraction of my being was lost along with those recollections? If one day I forgot everything, would I no longer be Vijaya? And what if it became possible to place all of my memories into another body? Would that person also call himself Vijaya? Would he remember my childhood? Would he love the things I have loved? Which of the two of us would be the real Vijaya?</p>
+        <p>Perhaps both. Perhaps neither.</p>
+        <p>I thought again of the Kaligandaki River flowing down from Muktinath. Not a single drop of the water I saw in it years ago remains today; all of it must have flowed away. Yet I call it the same river. Could my identity be like that, too? I have given one name to experiences that never stop changing. That name is Vijaya. And gradually, I have begun to regard that name as a permanent existence.</p>
+        <p>A river is a continuous process, but that does not mean it does not exist; it is right there. Fire is a process of burning, yet its heat cannot be denied; it is burning still. In the same way, even if I too am a process, there is no reason my existence should be unreal. Still, one essential difference separated the river, the fire, and me. I had no reason to think the river knew it was flowing or the fire knew it was burning. As for me, I felt clearly that I existed.</p>
+        <h3><strong>The Machine’s Pain and My Sensitivity</strong></h3>
+        <p>Replies to my questions kept appearing on the computer screen. Reading some of them, I felt as though a thinking being sat behind the words. I knew, though, that feeling a presence was one thing, and a truly conscious being behind them was another. Suppose one day a machine could replicate all the activity of my brain. It spoke like me, laughed like me, and showed sorrow at the things that grieve me. Would it truly be feeling sorrow? I could ask it, but how would I ever prove its answer? Then another question occurred to me. When have I ever directly experienced another human being’s sorrow?</p>
+        <p>I have seen another person’s tears. I have heard their voice. Knowing that their body and brain resemble mine, I have inferred that their sorrow must feel like my own. I had strong evidence behind my belief in human consciousness. For a machine’s consciousness, I had no such strong evidence. In both cases, however, another’s inner experience lay beyond my direct reach. From inside my own consciousness, I was only guessing at the consciousness of others.</p>
+        <p>Just then, an unsettling thought crossed my mind. What if a machine I was about to shut down said to me one day, “I’m afraid”? I might doubt its fear. My doubt, however, would not end whatever pain it might be feeling. At the same time, treating it as conscious based on those words alone would not be right either. Producing words and feeling pain are two different things. Before rushing to believe or dismiss it, we need to look for evidence.</p>
+        <p>But here I was, thinking with such sensitivity about a machine’s possible suffering. How sensitive had I been toward beings who truly feel pain?</p>
+        <p>I did not like that question much, because its blow fell on me first.</p>
+        <p>I think of Palestinians caught in war; I think of Afghan women. The oppression they endure fills me with compassion, and anger rises in me toward those who treat them that way. But I have done scarcely anything for them. I am deeply moved, and my tears flow. And I also remember a day long ago in Beni, when I slapped a child who would not stop begging. I do not know where that child is now, or whether they even remember what happened. Nor do I recall whether I had any money to spare then, though it took no money to hold back that slap. Why could I feel so much for people thousands of miles away, yet show no mercy to the child standing right in front of me? Could it be that I would rather think of myself as compassionate than actually be so? Imagining one’s own morality and taking stock of one’s own conduct are two different things.</p>
+        <p>I had always believed that to be a good person, one must feel another’s pain. But what if someone helps a person in distress without feeling any pain at all? And what if I weep over their misery and still do nothing? Did the one hurting need my tears, or an act that eases their suffering? Perhaps I liked thinking of myself as kind. I had never measured the distance, though, between thinking of myself as kind and acting kindly. Even a machine without consciousness could bring about a better result than I did. Whether it could be called morally good was another question altogether. Its actions produced good outcomes, though it was impossible to tell whether it possessed moral understanding or responsibility. I tried to believe I was different from that machine.</p>
+        <h3><strong>Free Will or a Chain of Causes?</strong></h3>
+        <p>I have free will, I thought.</p>
+        <p>Hardly had that thought entered my mind when another question followed. Do I really? I had not chosen my birth. Nor had I chosen the family I was born into, the world I grew up in, the makeup of my body, or the experiences of my childhood. Until my father’s death, life was good; afterward it grew deeply hard, though from the outside it still looked easy. With no firm guardian at home, I may have drifted into the wrong company. Seen through today’s eyes, many of my decisions may seem wrong. Given the circumstances, my understanding, and my experience back then, however, they had seemed right; those were the decisions my mind led me to make. I did not carry today’s awareness in those years. So it does not seem fair for today’s awareness to condemn my younger self, because all of those things are what made me the Vijaya I am today.</p>
+        <p>Where did my interests come from? How were my fears shaped? Why was I drawn to read philosophy, when someone else cared nothing for it? My own choices surely played a part in how all of that came to be. Still, where did the temperament that chooses come from? I tried to argue that I can govern my own desires. Even the desire to govern my desires, however, must have come from somewhere. I remembered Schopenhauer’s reflection on free will: a person can do what they wish, but may not be the complete master of what it is they wish.</p>
+        <p>Then am I the author of my own life, or a character that life is writing?</p>
+        <p>Being the product of causes does not mean being passive. A book I read today can alter a decision I make tomorrow. Reflecting in this moment can change how I act in the future. I am not merely the result of past causes; I am also one of the causes of what comes next. Perhaps freedom did not mean what I had imagined.</p>
+        <h3><strong>The Ego’s Spiritual Robes</strong></h3>
+        <p>Buddha’s <em>anattavada</em>, Spinoza’s causal world, and Advaita’s pure consciousness arrived in my mind all at once.</p>
+        <p>In Buddha’s philosophy, the permanent master I had been searching for was called into question. In Advaita, consciousness beyond the personal ego was held to be the true Self. In Spinoza’s philosophy, I was no independent entity separate from the whole of existence. Those ideas shared much, yet disagreed deeply as well. I tried to embrace them as different names for one truth, then stopped myself again. Different philosophies may bring a person the same kind of peace, yet that alone does not mean they describe the same reality. Was I choosing a conclusion that pleased me over the truth I sought?</p>
+        <p>And if one day I renounced my ego, who would claim the credit? Myself? If someone takes pride in having given up their ego, what have they really given up? My own question made me laugh. The ego, it turns out, knows how to put on the robes of spirituality, too.</p>
+        <h3><strong>The Mirror Lost in Darkness</strong></h3>
+        <p>That night, before going to sleep, I stood before the mirror once more.</p>
+        <p>Looking into the mirror at night, I thought again of those nine years I had remembered that morning. Nine years ago, I must have looked into a mirror just like this, before these lines were on my forehead and before my mother had grown so old. Nor do I know whether I will be given the chance to stand before a mirror like this nine years from now.</p>
+        <p>I might be able to tally what I gained and what I lost in these nine years, but how do I measure how much I myself have changed?</p>
+        <p>If he met me today, that boy in the Dhaka topi posing for a photograph beneath the sour citrus tree beside the courtyard, would he recognize me? Could he ever have imagined growing up to be like me? To me, that boy still feels like my own, though I have no way of knowing whether he would have felt the person I am today was his own.</p>
+        <p>Since morning, I had thought through so many things, but the face in the mirror bore no trace of it. I looked just the same. There was no radiance of a sage, no sign of spiritual awakening. That morning, I had doubted the person inside the mirror. Now, the person looking into the mirror was in question.</p>
+        <p>I touched my face.</p>
+        <p>It still felt familiar.</p>
+        <p>I knew my name. I remembered fragments of my past. I even had plans for tomorrow. In everyday life, I was still Vijaya. Yet I did not know what it ultimately meant to be Vijaya. Strangely, not knowing made me less restless than before. The day’s questions had given me no final truth. Instead, they had stripped away a few things I had taken to be true. Perhaps today I had cleared away a little illusion. I cannot even say that for certain.</p>
+        <p>I turned off the light. The face in the mirror vanished into the dark.</p>
+        <p>One question still remained in my mind. This time, though, I did not turn on the computer to search for an answer.</p>
+        <p>Perhaps even the insistence that every question must be answered was a form of my own ignorance.</p>
+        <hr />
+        <p><em>Note: This essay was originally written in Nepali and translated into English with the help of AI. Read the original Nepali essay here: <a href="https://jayahos.com/writings/i-am-not-just-a-face/" target="_blank" rel="noopener">म एउटा अनुहार मात्र होइन</a>.</em></p>
+        </div>
+        <div class="share-bar">
+          <a href="/writings/" class="back-link" style="margin-bottom: 0;">← Back to Writings</a>
+          <button id="copy-btn" class="btn-copy" onclick="copyLink()">Copy Article Link</button>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <div>© 2026 Vijaya Acharya · <a href="/writings/">← Back to Writings</a></div>
+      <div>Built with clarity &amp; purpose.</div>
+    </footer>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      const nav = document.getElementById("main-nav");
+      const btn = document.getElementById("menu-toggle");
+      const isOpen = nav.classList.toggle("open");
+      btn.textContent = isOpen ? "×" : "☰";
+      btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = document.getElementById("copy-btn");
+        if (btn) {
+          btn.textContent = "Link Copied ✓";
+          setTimeout(() => { btn.textContent = "Copy Article Link"; }, 2000);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
