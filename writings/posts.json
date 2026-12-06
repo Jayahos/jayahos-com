@@ -1,5 +1,16 @@
 [
   {
+    "slug": "napiiyeko-chiya",
+    "title": "नपिइएको चिया",
+    "subtitle": "दैनिकीको औपचारिकता, अदृश्य सीमारेखा र आत्म-बोधको संस्मरण",
+    "author": "विजय आचार्य",
+    "category": "Essays",
+    "language": "नेपाली (ne)",
+    "date": "2026-12-05",
+    "readingTime": "4 min read",
+    "description": "मीठो बोलीचाली र दैनिकीको औपचारिकताभित्र लुकेको जातीय विभेद, साइँली दिदीले दिएको सय रुपैयाँ र चेतनाभित्रको दूरीमाथिको आत्मपरक संस्मरण।"
+  },
+  {
     "slug": "why-i-stopped-using-antigravity-in-one-giant-chat",
     "title": "Why I Stopped Using Antigravity in One Giant Chat",
     "subtitle": "Splitting work into clear roles, checks, and human approval.",
