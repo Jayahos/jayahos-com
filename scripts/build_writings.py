@@ -52,6 +52,11 @@ def md_to_html(md: str, title: str = "", subtitle: str = "") -> str:
 
     def inline(s: str) -> str:
         s = html.escape(s, quote=False)
+        s = re.sub(
+            r"!\[([^\]]*)\]\(([^)]+)\)",
+            r'<img src="\2" alt="\1" loading="lazy" />',
+            s,
+        )
         s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
         s = re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
         s = re.sub(
@@ -68,7 +73,12 @@ def md_to_html(md: str, title: str = "", subtitle: str = "") -> str:
                 out.append(f"</{list_tag}>")
                 in_list = False
             continue
-        if line == "---":
+        if re.match(r"^!\[[^\]]*\]\([^)]+\)$", line):
+            if in_list:
+                out.append(f"</{list_tag}>")
+                in_list = False
+            out.append(f'<figure class="prose-figure">{inline(line)}</figure>')
+        elif line == "---":
             if in_list:
                 out.append(f"</{list_tag}>")
                 in_list = False
@@ -263,6 +273,8 @@ def render_post_html(post: dict, body_html: str) -> str:
     .prose li {{ margin-bottom: 8px; }}
     .prose a {{ color: var(--accent); text-decoration: underline; }}
     .prose hr {{ border: none; border-top: 1px solid var(--border); margin: 36px 0; }}
+    .prose-figure {{ margin: 28px 0; }}
+    .prose img {{ width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }}
     .share-bar {{ margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }}
     .btn-copy {{ background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; }}
     .btn-copy:hover {{ border-color: var(--accent); background: var(--surface-hover); }}
