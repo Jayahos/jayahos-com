@@ -171,6 +171,17 @@ def render_post_html(post: dict, body_html: str) -> str:
     )
 
     subtitle_html = f'<p class="post-subtitle">{subtitle}</p>' if subtitle else ""
+    audio_src = post.get("audio", "")
+    audio_html = (
+        f'<div class="post-audio">\n'
+        f'          <div class="post-audio-label">सुन्नुहोस्</div>\n'
+        f'          <audio controls preload="metadata">\n'
+        f'            <source src="{html.escape(audio_src)}" type="audio/mp4" />\n'
+        f'          </audio>\n'
+        f'        </div>'
+        if audio_src
+        else ""
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="{lang_code}">
@@ -264,6 +275,9 @@ def render_post_html(post: dict, body_html: str) -> str:
     .post-title {{ font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 600; line-height: 1.22; margin-bottom: 12px; }}
     .post-subtitle {{ font-size: 1.15rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }}
     .post-author {{ font-size: 0.92rem; color: var(--muted); padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }}
+    .post-audio {{ margin: -12px 0 32px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface, rgba(128, 128, 128, 0.05)); }}
+    .post-audio-label {{ font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }}
+    .post-audio audio {{ width: 100%; height: 40px; display: block; }}
     .prose {{ font-size: 1.06rem; line-height: 1.85; color: var(--text); }}
     .prose h2 {{ font-family: 'Playfair Display', Georgia, serif; font-size: 1.55rem; margin: 36px 0 14px; color: var(--text); }}
     .prose h3 {{ font-size: 1.2rem; margin: 28px 0 12px; color: var(--text); }}
@@ -378,6 +392,7 @@ def render_post_html(post: dict, body_html: str) -> str:
         <h1 class="post-title">{title}</h1>
         {subtitle_html}
         <div class="post-author">{author_line}</div>
+        {audio_html}
         <div class="prose">
         {body_html}
         </div>

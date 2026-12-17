@@ -90,6 +90,9 @@
     .post-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 600; line-height: 1.22; margin-bottom: 12px; }
     .post-subtitle { font-size: 1.15rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
     .post-author { font-size: 0.92rem; color: var(--muted); padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }
+    .post-audio { margin: -12px 0 32px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface, rgba(128, 128, 128, 0.05)); }
+    .post-audio-label { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .post-audio audio { width: 100%; height: 40px; display: block; }
     .prose { font-size: 1.06rem; line-height: 1.85; color: var(--text); }
     .prose h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.55rem; margin: 36px 0 14px; color: var(--text); }
     .prose h3 { font-size: 1.2rem; margin: 28px 0 12px; color: var(--text); }
@@ -204,6 +207,12 @@
         <h1 class="post-title">टेक्ने ठाउँ</h1>
         
         <div class="post-author">लेखक: विजय आचार्य</div>
+        <div class="post-audio">
+          <div class="post-audio-label">सुन्नुहोस्</div>
+          <audio controls preload="metadata">
+            <source src="/assets/audio/Tekne%20Thau.m4a" type="audio/mp4" />
+          </audio>
+        </div>
         <div class="prose">
         <p>कहिलेकाहीँ आफू सधैँ हिँड्ने बाटोको ढुङ्गामा आँखा जाँदैन। ठेस लागेर हुत्तिँदा तिमी डिलबाट खसेनौ, बरु भीरको चट्टानबाट पलाएको एउटै रुखको हाँगामा आएर अड्कियौ, मानौँ त्यो हाँगो तिम्रै प्रतीक्षामा त्यहीँ बढिरहेको थियो। काँधमा पुरानो जुवाको दाग अझै छ। तल्ला खुरले तलको चिसो चट्टान र माटो छोएका छन्, तर माटोले तिमीलाई थामेको छ कि तिमीले माटोलाई, त्यो छुट्टिँदैन। जब तिमी जोर लगाएर उक्लिन खोज्छौ, तब खुर चिप्लिन्छन् र हाँगाको बोक्राबाट पानीजस्तै धुलो चुहिन्छ। अगाडि, धेरै पर अँध्यारोको पल्लो छेउमा एउटा पहेँलो थोप्लो छ। त्यो बत्ती हो कि कसैको आँखा, त्यो थाहा छैन। तैपनि तिम्रा आँखा त्यही थोप्लोमा गाडिन्छन्, र खुर फेरि तलको माटो खोस्रिन थाल्छन्, सायद पुतलीजस्तै उही नचिनिने आगोतिर तानिएर।</p>
         <p>माथिबाट नियमित ढुङ्गाहरू खस्छन्। ती ढुङ्गाहरू तिमीलाई माया गर्छन्। त्यसैले आफू आउने बाटो र दिशा तिमीलाई बताइदिए। त्यसपछि मात्र तिमीले तिनको आवाज र दिशा चिन्न सकेका हौ; अब तिमी टाउको अलिकति ढल्काउँदा ती तिम्रो सिङ छोएर तल खस्छन्, ती तिमीलाई चोट पुर्‍याउन चाहँदैनन्। तर नियमितबाहेक अरू ढुङ्गाहरू कतैबाट खस्दैनन्, ती हावामै बन्छन् र सिधै निधारमा बजारिन्छन्। ती ढुङ्गाहरूले तिमीलाई आधा बनाएका छन्। चोट लागेको क्षण दृष्टि हराउँछ र त्यसले तिमीलाई हाँगाको फेदबाट टुप्पोसम्म पुर्‍याइदिन्छ, तर फेद र टुप्पो उही दूरीमा हुन्छन्; तिमी कतै झरेका हुँदैनौ, कतै चढेका पनि हुँदैनौ। दृष्टि गुमेर बनेको अँध्यारोमा एकछिन सास बिसाएर होस फर्किएपछि तिमी फेरि उही चिसो चट्टानमा खुर अड्याउँछौ; के भएको थियो, तिमी बिर्सन्छौ।</p>
