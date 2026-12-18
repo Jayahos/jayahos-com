@@ -499,7 +499,7 @@ def build_podcast_rss(posts: list) -> int:
         '    <itunes:summary>विजय आचार्यका लेख, विचार र संस्मरणहरूको AI-narrated अडियो संस्करण।</itunes:summary>\n'
         '    <itunes:owner>\n'
         '      <itunes:name>Vijaya Acharya</itunes:name>\n'
-        '      <itunes:email>podcast@jayahos.com</itunes:email>\n'
+        '      <itunes:email>contact@jayahos.com</itunes:email>\n'
         '    </itunes:owner>\n'
         '    <itunes:explicit>false</itunes:explicit>\n'
         '    <itunes:category text="Society &amp; Culture">\n'
