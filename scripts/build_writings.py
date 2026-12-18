@@ -373,7 +373,7 @@ def render_post_html(post: dict, body_html: str) -> str:
         <a href="/music.html">Music</a>
         <a href="/podcasts.html">Podcasts</a>
         <a href="/writings/" class="active">Writings</a>
-        <a href="https://portfolio.jayahos.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
+        <a href="https://vijayaacharya.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
       </nav>
     </header>
 

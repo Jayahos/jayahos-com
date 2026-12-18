@@ -90,6 +90,9 @@
     .post-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 600; line-height: 1.22; margin-bottom: 12px; }
     .post-subtitle { font-size: 1.15rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
     .post-author { font-size: 0.92rem; color: var(--muted); padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }
+    .post-audio { margin: -12px 0 32px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface, rgba(128, 128, 128, 0.05)); }
+    .post-audio-label { font-size: 0.88rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .post-audio audio { width: 100%; height: 40px; display: block; }
     .prose { font-size: 1.06rem; line-height: 1.85; color: var(--text); }
     .prose h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.55rem; margin: 36px 0 14px; color: var(--text); }
     .prose h3 { font-size: 1.2rem; margin: 28px 0 12px; color: var(--text); }
@@ -185,7 +188,7 @@
         <a href="/music.html">Music</a>
         <a href="/podcasts.html">Podcasts</a>
         <a href="/writings/" class="active">Writings</a>
-        <a href="https://portfolio.jayahos.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
+        <a href="https://vijayaacharya.com/" target="_blank" rel="noopener" class="nav-highlight">Professional Portfolio ↗</a>
       </nav>
     </header>
 
@@ -204,6 +207,7 @@
         <h1 class="post-title">Why I Stopped Using Antigravity in One Giant Chat</h1>
         <p class="post-subtitle">Splitting work into clear roles, checks, and human approval.</p>
         <div class="post-author">By Vijaya Acharya</div>
+        
         <div class="prose">
         <p>For a long time, I used Antigravity in a fairly straightforward way. I opened one chat, asked it to plan something, then asked it to write the code, and then asked it to check its own work. It worked fine for small tasks.</p>
         <p>The problem showed up when a project had multiple files or needed careful changes. In one long chat, the context got messy. Sometimes it forgot an earlier rule, or it would say a fix worked without really checking edge cases. I am not a developer, and I don't know the deep technical details myself. When something breaks or behaves unexpectedly, I can't just look at the code and spot the bug on my own. That is why asking the same session to both build something and judge its own work didn't feel safe.</p>
