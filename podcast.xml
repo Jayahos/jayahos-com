@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Jayahos</title>
+    <link>https://jayahos.com/writings/</link>
+    <atom:link href="https://jayahos.com/podcast.xml" rel="self" type="application/rss+xml"/>
+    <language>ne</language>
+    <description>विजय आचार्यका लेख, विचार र संस्मरणहरूको AI-narrated अडियो संस्करण।</description>
+    <itunes:author>Vijaya Acharya</itunes:author>
+    <itunes:summary>विजय आचार्यका लेख, विचार र संस्मरणहरूको AI-narrated अडियो संस्करण।</itunes:summary>
+    <itunes:owner>
+      <itunes:name>Vijaya Acharya</itunes:name>
+      <itunes:email>podcast@jayahos.com</itunes:email>
+    </itunes:owner>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:category text="Society &amp; Culture">
+      <itunes:category text="Personal Journals"/>
+    </itunes:category>
+    <itunes:image href="https://jayahos.com/assets/images/podcast-cover.png"/>
+    <item>
+      <title>टेक्ने ठाउँ</title>
+      <link>https://jayahos.com/writings/tekne-thaun/</link>
+      <guid isPermaLink="true">https://jayahos.com/writings/tekne-thaun/</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
+      <description>कहिलेकाहीँ हामी उकालो चढिरहेका हुँदैनौँ, बरु वर्षौँदेखि एउटै हाँगामा अल्झिरहेका हुन्छौँ।</description>
+      <itunes:summary>कहिलेकाहीँ हामी उकालो चढिरहेका हुँदैनौँ, बरु वर्षौँदेखि एउटै हाँगामा अल्झिरहेका हुन्छौँ।</itunes:summary>
+      <enclosure url="https://jayahos.com/assets/audio/Tekne%20Thau.m4a" length="5135828" type="audio/mp4"/>
+    </item>
+    <item>
+      <title>नपिइएको चिया</title>
+      <link>https://jayahos.com/writings/napiiyeko-chiya/</link>
+      <guid isPermaLink="true">https://jayahos.com/writings/napiiyeko-chiya/</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 +0000</pubDate>
+      <description>मीठो बोलीचाली र दैनिकीको औपचारिकताभित्र लुकेको जातीय विभेद, साइँली दिदीले दिएको सय रुपैयाँ र चेतनाभित्रको दूरीमाथिको आत्मपरक संस्मरण।</description>
+      <itunes:summary>मीठो बोलीचाली र दैनिकीको औपचारिकताभित्र लुकेको जातीय विभेद, साइँली दिदीले दिएको सय रुपैयाँ र चेतनाभित्रको दूरीमाथिको आत्मपरक संस्मरण।</itunes:summary>
+      <enclosure url="https://jayahos.com/assets/audio/Napiyeko%20chiya.m4a" length="5139211" type="audio/mp4"/>
+    </item>
+  </channel>
+</rss>

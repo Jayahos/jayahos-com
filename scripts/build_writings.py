@@ -18,6 +18,7 @@ WRITINGS_DIR = ROOT / "writings"
 POSTS_JSON = WRITINGS_DIR / "posts.json"
 POSTS_SRC = WRITINGS_DIR / "posts"
 SITEMAP_PATH = ROOT / "sitemap.xml"
+PODCAST_PATH = ROOT / "podcast.xml"
 
 BASE_URL = "https://jayahos.com"
 
@@ -454,6 +455,64 @@ def build_sitemap(posts: list) -> None:
     SITEMAP_PATH.write_text(xml, encoding="utf-8")
 
 
+def build_podcast_rss(posts: list) -> int:
+    from datetime import datetime, timezone
+    from email.utils import format_datetime
+    from urllib.parse import unquote
+
+    items = []
+    for p in posts:
+        audio_path = p.get("audio")
+        if not audio_path:
+            continue
+        slug = p["slug"]
+        title = html.escape(p["title"])
+        desc = html.escape(p.get("description", ""))
+        link = f"https://jayahos.com/writings/{slug}/"
+        audio_url = f"https://jayahos.com{audio_path}"
+        local_audio = ROOT / unquote(audio_path.lstrip("/"))
+        length = local_audio.stat().st_size if local_audio.exists() else 0
+        dt = datetime.strptime(p["date"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
+        pub_date = format_datetime(dt)
+        items.append(
+            "    <item>\n"
+            f"      <title>{title}</title>\n"
+            f"      <link>{link}</link>\n"
+            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
+            f"      <pubDate>{pub_date}</pubDate>\n"
+            f"      <description>{desc}</description>\n"
+            f"      <itunes:summary>{desc}</itunes:summary>\n"
+            f"      <enclosure url=\"{html.escape(audio_url)}\" length=\"{length}\" type=\"audio/mp4\"/>\n"
+            "    </item>"
+        )
+
+    rss = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        '  <channel>\n'
+        '    <title>Jayahos</title>\n'
+        '    <link>https://jayahos.com/writings/</link>\n'
+        '    <atom:link href="https://jayahos.com/podcast.xml" rel="self" type="application/rss+xml"/>\n'
+        '    <language>ne</language>\n'
+        '    <description>विजय आचार्यका लेख, विचार र संस्मरणहरूको AI-narrated अडियो संस्करण।</description>\n'
+        '    <itunes:author>Vijaya Acharya</itunes:author>\n'
+        '    <itunes:summary>विजय आचार्यका लेख, विचार र संस्मरणहरूको AI-narrated अडियो संस्करण।</itunes:summary>\n'
+        '    <itunes:owner>\n'
+        '      <itunes:name>Vijaya Acharya</itunes:name>\n'
+        '      <itunes:email>podcast@jayahos.com</itunes:email>\n'
+        '    </itunes:owner>\n'
+        '    <itunes:explicit>false</itunes:explicit>\n'
+        '    <itunes:category text="Society &amp; Culture">\n'
+        '      <itunes:category text="Personal Journals"/>\n'
+        '    </itunes:category>\n'
+        '    <itunes:image href="https://jayahos.com/assets/images/podcast-cover.png"/>\n'
+        + "\n".join(items)
+        + "\n  </channel>\n</rss>\n"
+    )
+    PODCAST_PATH.write_text(rss, encoding="utf-8")
+    return len(items)
+
+
 def main() -> None:
     posts = json.loads(POSTS_JSON.read_text(encoding="utf-8"))
     for post in posts:
@@ -471,6 +530,8 @@ def main() -> None:
 
     build_sitemap(posts)
     print(f"Updated: sitemap.xml ({len(posts)} articles)")
+    ep_count = build_podcast_rss(posts)
+    print(f"Updated: podcast.xml ({ep_count} episodes)")
 
 
 if __name__ == "__main__":
