@@ -1,0 +1,36 @@
+name: Build Writings & Podcast RSS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "writings/posts.json"
+      - "writings/posts/**"
+      - "assets/audio/**"
+      - "scripts/build_writings.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build writings and podcast.xml
+        run: python3 scripts/build_writings.py
+
+      - name: Commit and push generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add writings/ sitemap.xml podcast.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-build writings and podcast.xml"
+            git push
+          fi
