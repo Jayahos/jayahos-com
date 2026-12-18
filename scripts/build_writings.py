@@ -455,6 +455,67 @@ def build_sitemap(posts: list) -> None:
     SITEMAP_PATH.write_text(xml, encoding="utf-8")
 
 
+def _audio_duration_seconds(local_audio: Path) -> float:
+    import subprocess
+    for cmd in (
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(local_audio)],
+        ["afinfo", str(local_audio)],
+    ):
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+            if res.returncode == 0:
+                if cmd[0] == "ffprobe":
+                    return float(res.stdout.strip())
+                for line in res.stdout.splitlines():
+                    if "estimated duration:" in line:
+                        return float(line.split(":")[1].strip().split()[0])
+        except Exception:
+            pass
+    return max(60.0, local_audio.stat().st_size * 8 / 128000.0)
+
+
+def _fmt_vtt_time(sec: float) -> str:
+    ms = int(round(sec * 1000))
+    h, rem = divmod(ms, 3_600_000)
+    m, rem = divmod(rem, 60_000)
+    s, ms = divmod(rem, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d}.{ms:03d}"
+
+
+def build_vtt_transcript(slug: str, md_text: str, duration: float) -> str:
+    import re
+    clean_lines = []
+    for raw in md_text.splitlines():
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        s = re.sub(r"\*\*(.+?)\*\*", r"\1", s)
+        s = re.sub(r"\*(.+?)\*", r"\1", s)
+        clean_lines.append(s)
+    text = " ".join(clean_lines)
+    chunks = [c.strip() for c in re.split(r"(?<=[।.!?])\s+", text) if c.strip()]
+    if not chunks:
+        chunks = [text] if text else [""]
+
+    total_words = sum(max(1, len(c.split())) for c in chunks)
+    vtt_lines = ["WEBVTT", ""]
+    t = 0.0
+    for c in chunks:
+        w = max(1, len(c.split()))
+        dt = (w / total_words) * duration
+        start = _fmt_vtt_time(t)
+        end = _fmt_vtt_time(min(duration, t + dt))
+        vtt_lines.append(f"{start} --> {end}")
+        vtt_lines.append(c)
+        vtt_lines.append("")
+        t += dt
+
+    out_path = WRITINGS_DIR / slug / "transcript.vtt"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(vtt_lines), encoding="utf-8")
+    return f"https://jayahos.com/writings/{slug}/transcript.vtt"
+
+
 def build_podcast_rss(posts: list) -> int:
     from datetime import datetime, timezone
     from email.utils import format_datetime
@@ -472,6 +533,18 @@ def build_podcast_rss(posts: list) -> int:
         audio_url = f"https://jayahos.com{audio_path}"
         local_audio = ROOT / unquote(audio_path.lstrip("/"))
         length = local_audio.stat().st_size if local_audio.exists() else 0
+        duration = _audio_duration_seconds(local_audio) if local_audio.exists() else 180.0
+        md_file = POSTS_SRC / f"{slug}.md"
+        transcript_url = (
+            build_vtt_transcript(slug, md_file.read_text(encoding="utf-8"), duration)
+            if md_file.exists()
+            else ""
+        )
+        transcript_tag = (
+            f'\n      <podcast:transcript url="{transcript_url}" type="text/vtt" language="ne"/>'
+            if transcript_url
+            else ""
+        )
         dt = datetime.strptime(p["date"], "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
         pub_date = format_datetime(dt)
         items.append(
@@ -482,13 +555,13 @@ def build_podcast_rss(posts: list) -> int:
             f"      <pubDate>{pub_date}</pubDate>\n"
             f"      <description>{desc}</description>\n"
             f"      <itunes:summary>{desc}</itunes:summary>\n"
-            f"      <enclosure url=\"{html.escape(audio_url)}\" length=\"{length}\" type=\"audio/mp4\"/>\n"
+            f"      <enclosure url=\"{html.escape(audio_url)}\" length=\"{length}\" type=\"audio/mp4\"/>{transcript_tag}\n"
             "    </item>"
         )
 
     rss = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">\n'
         '  <channel>\n'
         '    <title>Jayahos</title>\n'
         '    <link>https://jayahos.com/writings/</link>\n'

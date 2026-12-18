@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
     <title>Jayahos</title>
     <link>https://jayahos.com/writings/</link>
@@ -25,6 +25,7 @@
       <description>कहिलेकाहीँ हामी उकालो चढिरहेका हुँदैनौँ, बरु वर्षौँदेखि एउटै हाँगामा अल्झिरहेका हुन्छौँ।</description>
       <itunes:summary>कहिलेकाहीँ हामी उकालो चढिरहेका हुँदैनौँ, बरु वर्षौँदेखि एउटै हाँगामा अल्झिरहेका हुन्छौँ।</itunes:summary>
       <enclosure url="https://jayahos.com/assets/audio/Tekne%20Thau.m4a" length="5135828" type="audio/mp4"/>
+      <podcast:transcript url="https://jayahos.com/writings/tekne-thaun/transcript.vtt" type="text/vtt" language="ne"/>
     </item>
     <item>
       <title>नपिइएको चिया</title>
@@ -34,6 +35,7 @@
       <description>मीठो बोलीचाली र दैनिकीको औपचारिकताभित्र लुकेको जातीय विभेद, साइँली दिदीले दिएको सय रुपैयाँ र चेतनाभित्रको दूरीमाथिको आत्मपरक संस्मरण।</description>
       <itunes:summary>मीठो बोलीचाली र दैनिकीको औपचारिकताभित्र लुकेको जातीय विभेद, साइँली दिदीले दिएको सय रुपैयाँ र चेतनाभित्रको दूरीमाथिको आत्मपरक संस्मरण।</itunes:summary>
       <enclosure url="https://jayahos.com/assets/audio/Napiyeko%20chiya.m4a" length="5139211" type="audio/mp4"/>
+      <podcast:transcript url="https://jayahos.com/writings/napiiyeko-chiya/transcript.vtt" type="text/vtt" language="ne"/>
     </item>
     <item>
       <title>म एउटा अनुहार मात्र होइन</title>
@@ -43,6 +45,7 @@
       <description>ऐनामा देखिने अनुहारदेखि बाल्यकालका स्मृति, कृत्रिम बुद्धिमत्ताको सम्भावित चेतना, मानवीय नैतिकता र स्वतन्त्र इच्छासम्म फैलिएको आफ्नो अस्तित्व बुझ्ने एउटा व्यक्तिगत यात्रा।</description>
       <itunes:summary>ऐनामा देखिने अनुहारदेखि बाल्यकालका स्मृति, कृत्रिम बुद्धिमत्ताको सम्भावित चेतना, मानवीय नैतिकता र स्वतन्त्र इच्छासम्म फैलिएको आफ्नो अस्तित्व बुझ्ने एउटा व्यक्तिगत यात्रा।</itunes:summary>
       <enclosure url="https://jayahos.com/assets/audio/I%20am%20not%20Just%20a%20face.m4a" length="17137875" type="audio/mp4"/>
+      <podcast:transcript url="https://jayahos.com/writings/i-am-not-just-a-face/transcript.vtt" type="text/vtt" language="ne"/>
     </item>
   </channel>
 </rss>
