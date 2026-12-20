@@ -97,6 +97,9 @@ def render_index(days: list[dict]) -> str:
         <h1>दैनिक समाचार ब्रिफिङ</h1>
         <p>नर्थ क्यारोलाइना, अमेरिका र नेपालका प्रमुख समाचारहरूको मौलिक नेपाली सार र स्रोत लिंक।</p>
         <p style="margin-top:10px;font-size:0.88rem;"><a href="/news/feed.xml">Podcast RSS Feed ↗</a></p>
+        <div style="margin-top:16px;padding:12px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:0.85rem;color:var(--muted);line-height:1.6;">
+          <strong>अस्वीकरण (Disclaimer):</strong> यस पृष्ठमा रहेका सबै समाचार सारांशहरू सम्बन्धित मूल समाचार स्रोतहरूबाट AI द्वारा स्वचालित रूपमा तयार पारिएका हुन्; यी साइट धनी (site owner) द्वारा सम्पादित वा लेखिएका मौलिक समाचार होइनन्। पूर्ण विवरणका लागि प्रत्येक समाचारको मूल स्रोत लिंक हेर्नुहोस्।
+        </div>
       </section>
       {body}
     </main>
