@@ -21,10 +21,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate news audio (Azure TTS)
+      - name: Generate news audio (Gemini TTS)
         env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_news_tts.py
 
