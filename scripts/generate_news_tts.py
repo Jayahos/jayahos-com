@@ -16,17 +16,25 @@ RELEASE_TAG = "news-audio"
 DEFAULT_VOICE = "ne-NP-HemkalaNeural"
 
 
+SECTION_LABELS = {
+    "North Carolina": "नर्थ क्यारोलाइनाबाट",
+    "USA": "अमेरिकाका प्रमुख समाचार",
+    "Nepal": "अब नेपालका समाचार",
+}
+
+
 def build_bulletin_chunks(day: dict, max_chars: int = 2400) -> list[str]:
-    lines = [f"नमस्कार, आज {day.get('date', '')} को जयहोस दैनिक समाचार ब्रिफिङमा स्वागत छ।"]
+    lines = [f"जयहोस दैनिक समाचारमा स्वागत छ। आज {day.get('date', '')} का मुख्य समाचारहरू।"]
     for sec in day.get("sections", []):
-        lines.append(f"अब {sec.get('name', '')} का प्रमुख समाचारहरू।")
-        for idx, item in enumerate(sec.get("items", []), start=1):
-            lines.append(f"समाचार {idx}: {item.get('headline', '')}। {item.get('summary', '')}")
-    lines.append("आजका लागि जयहोस दैनिक समाचार यत्ति नै। धन्यवाद।")
+        sec_label = SECTION_LABELS.get(sec.get("name", ""), sec.get("name", ""))
+        lines.append(f"{sec_label}।")
+        for item in sec.get("items", []):
+            lines.append(f"{item.get('headline', '')}। {item.get('summary', '')}")
+    lines.append("आजका लागि जयहोस दैनिक समाचार यत्ति नै। सुन्नुभएकोमा धन्यवाद।")
 
     chunks, cur = [], ""
     for line in lines:
-        cand = f"{cur} {line}".strip() if cur else line
+        cand = f"{cur}\n{line}".strip() if cur else line
         if len(cand) <= max_chars:
             cur = cand
         else:
@@ -39,9 +47,10 @@ def build_bulletin_chunks(day: dict, max_chars: int = 2400) -> list[str]:
 
 
 def synthesize_azure(text: str, key: str, region: str, voice: str = DEFAULT_VOICE) -> bytes:
+    parts = [f"{html.escape(p)}<break time='650ms'/>" for p in text.splitlines() if p.strip()]
     ssml = (
         f"<speak version='1.0' xml:lang='ne-NP'>"
-        f"<voice xml:lang='ne-NP' name='{voice}'>{html.escape(text)}</voice>"
+        f"<voice xml:lang='ne-NP' name='{voice}'><prosody rate='0.96'>{''.join(parts)}</prosody></voice>"
         f"</speak>"
     ).encode("utf-8")
     url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
