@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Generate news audio (Gemini TTS)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

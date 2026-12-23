@@ -25,7 +25,7 @@ def build_bulletin_script(day: dict) -> str:
     }
     lines = [
         f"Read this Nepali news bulletin in a calm, warm, natural human newsreader voice (like NPR):\n",
-        f"जयहोस दैनिक समाचारमा स्वागत छ। आज {day.get('date', '')} का मुख्य समाचारहरू।",
+        f"नमस्कार, जयहोस दैनिक समाचार ब्रिफिङमा स्वागत छ, म सारा आचार्य। आज {day.get('date', '')} का मुख्य समाचारहरू।",
     ]
     for sec in day.get("sections", []):
         sec_label = section_labels.get(sec.get("name", ""), sec.get("name", ""))
