@@ -69,8 +69,8 @@ def synthesize_gemini_mp3(prompt_text: str, api_key: str, out_mp3: Path) -> byte
     if bg_custom.exists():
         subprocess.run(
             [
-                "ffmpeg", "-y", "-i", str(voice_wav), "-stream_loop", "-1", "-i", str(bg_custom),
-                "-filter_complex", "[1:a]volume=0.25[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
+                "ffmpeg", "-y", "-i", str(voice_wav), "-i", str(bg_custom),
+                "-filter_complex", "[1:a]aloop=loop=-1:size=2e+09,volume=0.25[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
                 "-b:a", "64k", str(out_mp3),
             ],
             check=True,
