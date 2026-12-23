@@ -24,7 +24,7 @@ def build_bulletin_script(day: dict) -> str:
         "Nepal": "अब नेपालका समाचार",
     }
     lines = [
-        f"Read this Nepali news bulletin in a calm, warm, natural human newsreader voice (like NPR):\n",
+        "Read this Nepali news bulletin slowly, calmly, and clearly in a warm NPR newsreader style, pausing briefly between stories:\n",
         f"नमस्कार, जयहोस दैनिक समाचार ब्रिफिङमा स्वागत छ, म सारा आचार्य। आज {day.get('date', '')} का मुख्य समाचारहरू।",
     ]
     for sec in day.get("sections", []):
@@ -58,13 +58,38 @@ def synthesize_gemini_mp3(prompt_text: str, api_key: str, out_mp3: Path) -> byte
 
     b64_audio = res["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
     pcm_path = out_mp3.with_suffix(".pcm")
+    voice_wav = out_mp3.with_suffix(".voice.wav")
     pcm_path.write_bytes(base64.b64decode(b64_audio))
     subprocess.run(
-        ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm_path), "-b:a", "64k", str(out_mp3)],
+        ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm_path), "-filter:a", "atempo=0.90", str(voice_wav)],
         check=True,
         capture_output=True,
     )
+    bg_custom = ROOT / "assets" / "audio" / "news-bg.mp3"
+    if bg_custom.exists():
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(voice_wav), "-stream_loop", "-1", "-i", str(bg_custom),
+                "-filter_complex", "[1:a]volume=0.08[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
+                "-b:a", "64k", str(out_mp3),
+            ],
+            check=True,
+            capture_output=True,
+        )
+    else:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(voice_wav),
+                "-f", "lavfi", "-i", "sine=frequency=196:sample_rate=24000",
+                "-f", "lavfi", "-i", "sine=frequency=293.66:sample_rate=24000",
+                "-filter_complex", "[1:a][2:a]amix=inputs=2,volume=0.025[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
+                "-b:a", "64k", str(out_mp3),
+            ],
+            check=True,
+            capture_output=True,
+        )
     pcm_path.unlink(missing_ok=True)
+    voice_wav.unlink(missing_ok=True)
     return out_mp3.read_bytes()
 
 
