@@ -24,10 +24,17 @@ NEPALI_MONTHS = {
 }
 
 
+NEPALI_WEEKDAYS = {
+    0: "सोमबार", 1: "मङ्गलबार", 2: "बुधबार", 3: "बिहीबार",
+    4: "शुक्रबार", 5: "शनिबार", 6: "आइतबार",
+}
+
+
 def _spoken_date(date_str: str) -> str:
+    from datetime import datetime
     try:
-        y, m, d = (int(x) for x in date_str.split("-"))
-        return f"{y} {NEPALI_MONTHS.get(m, m)} {d}"
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        return f"{dt.year} {NEPALI_MONTHS.get(dt.month, dt.month)} {dt.day}, {NEPALI_WEEKDAYS[dt.weekday()]}"
     except Exception:
         return date_str
 
