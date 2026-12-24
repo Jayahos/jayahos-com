@@ -266,10 +266,8 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
                 [
                     "ffmpeg", "-y", "-i", str(voice_wav), "-i", str(bg_custom),
                     "-filter_complex",
-                    "[1:a]aloop=loop=-1:size=2e+09,aresample=24000,aformat=channel_layouts=mono,volume=0.18[bg];"
-                    "[0:a]asplit=2[voice][key];"
-                    "[bg][key]sidechaincompress=threshold=0.025:ratio=5:attack=15:release=350[low];"
-                    "[voice][low]amix=inputs=2:duration=first:normalize=0",
+                    "[1:a]aloop=loop=-1:size=2e+09,aresample=24000,aformat=channel_layouts=mono,volume=0.12[bg];"
+                    "[0:a][bg]amix=inputs=2:duration=first:normalize=0",
                     str(bed_wav),
                 ],
                 check=True,
