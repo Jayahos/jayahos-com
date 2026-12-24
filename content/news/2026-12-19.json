@@ -1,8 +1,8 @@
 {
   "date": "2026-12-19",
   "title": "दैनिक समाचार ब्रिफिङ — डिसेम्बर १९, २०२६",
-  "audio_url": "https://github.com/Jayahos/jayahos-com/releases/download/news-audio/2026-12-19.mp3",
-  "audio_bytes": 2455427,
+  "audio_url": "",
+  "audio_bytes": 0,
   "sections": [
     {
       "name": "North Carolina",
@@ -91,6 +91,5 @@
         }
       ]
     }
-  ],
-  "audio_script_hash": "e2070e645dbc2395800a187274813c27477a165c054a78799955ef135d3b942c"
+  ]
 }
