@@ -35,7 +35,11 @@ NEPALI_WEEKDAYS = {
     4: "शुक्रबार", 5: "शनिबार", 6: "आइतबार",
 }
 
-REGION_CUES = {}
+REGION_CUES = {
+    "North Carolina": "सुरुमा नर्थ क्यारोलिनाका समाचार।",
+    "USA": "अब लागौँ अमेरिकाका समाचारतिर।",
+    "Nepal": "र अन्त्यमा नेपालका समाचार।",
+}
 
 STYLE_PREFIX = (
     "Present this Nepali news bulletin as an experienced "
