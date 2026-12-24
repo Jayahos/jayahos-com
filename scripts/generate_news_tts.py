@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content" / "news"
 TMP_AUDIO_DIR = ROOT / ".tmp_news_audio"
 RELEASE_TAG = "news-audio"
-GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
+GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 GEMINI_VOICE = "Kore"
 VOICE_ATEMPO = "0.97"  # Kept as ear-tested by user
 
