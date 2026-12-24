@@ -42,10 +42,19 @@ REGION_CUES = {
 }
 
 STYLE_PREFIX = (
-    "Read this Nepali news segment in a calm, warm, clear NPR / Apple News Today style. "
-    "Read only the supplied script verbatim, including any opening teasers. "
-    "Keep a slow, steady, unhurried pace from start to finish. Do NOT speed up in later sentences. "
-    "Pause briefly between stories. Do not add headings.\n\n"
+    "Present this Nepali news bulletin as an experienced "
+    "professional radio news anchor. "
+    "Maintain a calm, warm, composed and conversational tone, "
+    "inspired by NPR and Apple News Today. "
+    "Keep a consistently measured speaking pace from the "
+    "first sentence to the very last sentence. "
+    "Never accelerate toward the end of a paragraph or segment. "
+    "Allow natural breathing pauses between sentences. "
+    "Give important facts, names and numbers appropriate emphasis. "
+    "Avoid dramatic delivery, exaggerated emotion and robotic rhythm. "
+    "Read the supplied script verbatim without adding commentary. "
+    "Maintain the same vocal identity, energy, pitch and pacing "
+    "throughout the entire bulletin.\n\n"
 )
 
 
