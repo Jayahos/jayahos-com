@@ -36,7 +36,6 @@ NEPALI_WEEKDAYS = {
 }
 
 REGION_CUES = {
-    "North Carolina": "नर्थ क्यारोलिनाबाट।",
     "USA": "अब अमेरिकाभरिका मुख्य समाचार।",
     "Nepal": "र अब नेपालतिर।",
 }
