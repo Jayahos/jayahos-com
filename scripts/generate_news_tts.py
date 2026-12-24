@@ -191,7 +191,7 @@ def _tts_chunk_to_wav(text: str, api_key: str, out_wav: Path) -> None:
             [
                 "ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1",
                 "-i", str(pcm_path),
-                "-af", f"atempo={VOICE_ATEMPO},aresample=24000,aformat=channel_layouts=mono",
+                "-af", f"atempo={VOICE_ATEMPO},aresample=24000,aformat=channel_layouts=mono,afade=t=in:st=0:d=0.025,areverse,afade=t=in:st=0:d=0.03,areverse",
                 str(out_wav),
             ],
             check=True,
