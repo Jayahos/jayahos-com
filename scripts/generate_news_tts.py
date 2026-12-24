@@ -185,21 +185,22 @@ def _tts_chunk_to_wav(text: str, api_key: str, out_wav: Path) -> None:
             if attempt == 3:
                 raise
         time.sleep(2 ** (attempt + 1))
-    pcm_path = out_wav.with_suffix(".pcm")
-    pcm_path.write_bytes(pcm)
+    is_wav = pcm.startswith(b"RIFF") or "wav" in (data.get("mimeType") or "").lower()
+    raw_path = out_wav.with_suffix(".wav_in" if is_wav else ".pcm")
+    raw_path.write_bytes(pcm)
     try:
+        in_args = ["-i", str(raw_path)] if is_wav else ["-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw_path)]
         subprocess.run(
             [
-                "ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1",
-                "-i", str(pcm_path),
-                "-af", f"atempo={VOICE_ATEMPO},aresample=24000,aformat=channel_layouts=mono,afade=t=in:st=0:d=0.025,areverse,afade=t=in:st=0:d=0.03,areverse",
+                "ffmpeg", "-y", *in_args,
+                "-af", f"highpass=f=70,atempo={VOICE_ATEMPO},aresample=24000,aformat=channel_layouts=mono,afade=t=in:st=0:d=0.04,areverse,afade=t=in:st=0:d=0.04,areverse",
                 str(out_wav),
             ],
             check=True,
             capture_output=True,
         )
     finally:
-        pcm_path.unlink(missing_ok=True)
+        raw_path.unlink(missing_ok=True)
 
 
 def _make_silence(out_wav: Path, duration_sec: float = 0.9) -> None:
