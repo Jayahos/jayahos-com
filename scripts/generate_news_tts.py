@@ -155,7 +155,7 @@ def _find_asset(stem: str) -> Path | None:
 def _tts_chunk_to_wav(text: str, api_key: str, out_wav: Path) -> None:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TTS_MODEL}:generateContent"
     payload = {
-        "contents": [{"parts": [{"text": STYLE_PREFIX + text}]}],
+        "contents": [{"parts": [{"text": text}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
