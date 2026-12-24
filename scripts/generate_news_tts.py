@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Nepali MP3 audio for Jayahos News using Gemini TTS."""
+"""Generate Nepali MP3 audio for Jayahos News Today using Gemini TTS."""
 
 import base64
 import json
@@ -18,22 +18,39 @@ GEMINI_VOICE = "Kore"
 
 
 def build_bulletin_script(day: dict) -> str:
-    section_labels = {
-        "North Carolina": "नर्थ क्यारोलाइनाबाट",
-        "USA": "अमेरिकाका प्रमुख समाचार",
-        "Nepal": "अब नेपालका समाचार",
+    section_cues = {
+        "North Carolina": "नर्थ क्यारोलाइनाबाट,",
+        "USA": "अब अमेरिकाका प्रमुख समाचार,",
+        "Nepal": "अनि नेपालबाट,",
     }
+    all_items = [item for sec in day.get("sections", []) for item in sec.get("items", [])]
+    teaser_parts = [item.get("headline", "") for item in all_items[:3] if item.get("headline")]
+    teaser = " ".join(f"{t}।" for t in teaser_parts)
+
     lines = [
-        "Read this Nepali news bulletin slowly, calmly, and clearly in a warm NPR newsreader style, pausing briefly between stories:\n",
-        f"नमस्कार, जयहोस दैनिक समाचार ब्रिफिङमा स्वागत छ, म सारा आचार्य। आज {day.get('date', '')} का मुख्य समाचारहरू।",
+        "Read this Nepali news bulletin in a calm, warm, authoritative NPR / Apple News Today style. "
+        "Do NOT read separate headlines or formal section headers; flow naturally between stories:\n",
+        "नमस्कार।",
+        teaser,
+        f"आज {day.get('date', '')}। म सारा आचार्य। यो हो जयहोस न्युज टुडे।",
     ]
     for sec in day.get("sections", []):
-        sec_label = section_labels.get(sec.get("name", ""), sec.get("name", ""))
-        lines.append(f"\n{sec_label}।")
+        cue = section_cues.get(sec.get("name", ""), "")
+        if cue:
+            lines.append(cue)
         for item in sec.get("items", []):
-            lines.append(f"{item.get('headline', '')}। {item.get('summary', '')}")
-    lines.append("\nआजका लागि जयहोस दैनिक समाचार यत्ति नै। सुन्नुभएकोमा धन्यवाद।")
+            lines.append(item.get("summary", ""))
+    lines.append("आजका लागि यति नै। भोलि फेरि भेटौँला। बिदा दिनुहोस्, नमस्ते।")
     return "\n".join(lines)
+
+
+def _find_asset(stem: str) -> Path | None:
+    audio_dir = ROOT / "assets" / "audio"
+    for ext in (".mp3", ".mp4", ".m4a", ".wav"):
+        p = audio_dir / f"{stem}{ext}"
+        if p.exists():
+            return p
+    return None
 
 
 def synthesize_gemini_mp3(prompt_text: str, api_key: str, out_mp3: Path) -> bytes:
@@ -61,35 +78,59 @@ def synthesize_gemini_mp3(prompt_text: str, api_key: str, out_mp3: Path) -> byte
     voice_wav = out_mp3.with_suffix(".voice.wav")
     pcm_path.write_bytes(base64.b64decode(b64_audio))
     subprocess.run(
-        ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm_path), "-filter:a", "atempo=0.90", str(voice_wav)],
+        ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm_path), "-filter:a", "atempo=0.94", str(voice_wav)],
         check=True,
         capture_output=True,
     )
-    bg_custom = ROOT / "assets" / "audio" / "news-bg.mp3"
-    if bg_custom.exists():
+
+    intro_asset = _find_asset("news-intro") or _find_asset("jayahos-news-intro")
+    outro_asset = _find_asset("news-outro") or _find_asset("jayahos-news-outro")
+    bg_custom = _find_asset("news-bg")
+
+    bed_wav = out_mp3.with_suffix(".bed.wav")
+    if bg_custom:
         subprocess.run(
             [
                 "ffmpeg", "-y", "-i", str(voice_wav), "-i", str(bg_custom),
-                "-filter_complex", "[1:a]aloop=loop=-1:size=2e+09,volume=0.25[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
-                "-b:a", "64k", str(out_mp3),
+                "-filter_complex", "[1:a]aloop=loop=-1:size=2e+09,volume=0.18[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
+                str(bed_wav),
             ],
             check=True,
             capture_output=True,
         )
     else:
+        bed_wav = voice_wav
+
+    concat_parts = []
+    if intro_asset:
+        intro_wav = out_mp3.with_suffix(".intro.wav")
         subprocess.run(
-            [
-                "ffmpeg", "-y", "-i", str(voice_wav),
-                "-f", "lavfi", "-i", "sine=frequency=196:sample_rate=24000",
-                "-f", "lavfi", "-i", "sine=frequency=293.66:sample_rate=24000",
-                "-filter_complex", "[1:a][2:a]amix=inputs=2,volume=0.025[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
-                "-b:a", "64k", str(out_mp3),
-            ],
+            ["ffmpeg", "-y", "-i", str(intro_asset), "-t", "5", "-af", "afade=t=out:st=3.5:d=1.5,volume=0.5", "-ar", "24000", "-ac", "1", str(intro_wav)],
             check=True,
             capture_output=True,
         )
-    pcm_path.unlink(missing_ok=True)
-    voice_wav.unlink(missing_ok=True)
+        concat_parts.append(intro_wav)
+    concat_parts.append(bed_wav)
+    if outro_asset:
+        outro_wav = out_mp3.with_suffix(".outro.wav")
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(outro_asset), "-t", "10", "-af", "afade=t=in:st=0:d=1.5,afade=t=out:st=7.5:d=2.5,volume=0.5", "-ar", "24000", "-ac", "1", str(outro_wav)],
+            check=True,
+            capture_output=True,
+        )
+        concat_parts.append(outro_wav)
+
+    if len(concat_parts) == 1:
+        subprocess.run(["ffmpeg", "-y", "-i", str(concat_parts[0]), "-b:a", "64k", str(out_mp3)], check=True, capture_output=True)
+    else:
+        inputs = []
+        for p in concat_parts:
+            inputs.extend(["-i", str(p)])
+        fc = "".join(f"[{i}:a]" for i in range(len(concat_parts))) + f"concat=n={len(concat_parts)}:v=0:a=1[out]"
+        subprocess.run(["ffmpeg", "-y", *inputs, "-filter_complex", fc, "-map", "[out]", "-b:a", "64k", str(out_mp3)], check=True, capture_output=True)
+
+    for tmp in (pcm_path, voice_wav, bed_wav, out_mp3.with_suffix(".intro.wav"), out_mp3.with_suffix(".outro.wav")):
+        tmp.unlink(missing_ok=True)
     return out_mp3.read_bytes()
 
 

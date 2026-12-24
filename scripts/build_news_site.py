@@ -75,7 +75,7 @@ def render_index(days: list[dict]) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jayahos News — दैनिक समाचार</title>
+  <title>Jayahos News Today — जयहोस न्युज टुडे</title>
   <meta name="description" content="नर्थ क्यारोलाइना, अमेरिका र नेपालका दैनिक १२ समाचारको मौलिक नेपाली सार र अडियो बुलेटिन।" />
   <link rel="stylesheet" href="/assets/theme.css" />
   <script src="/assets/theme.js" defer></script>
@@ -93,8 +93,8 @@ def render_index(days: list[dict]) -> str:
     </header>
     <main>
       <section class="hero" style="border-top:none;">
-        <span class="badge">📰 Jayahos News</span>
-        <h1>दैनिक समाचार ब्रिफिङ</h1>
+        <span class="badge">📰 Jayahos News Today</span>
+        <h1>जयहोस न्युज टुडे</h1>
         <p>नर्थ क्यारोलाइना, अमेरिका र नेपालका प्रमुख समाचारहरूको मौलिक नेपाली सार र स्रोत लिंक।</p>
         <p style="margin-top:10px;font-size:0.88rem;"><a href="/news/feed.xml">Podcast RSS Feed ↗</a></p>
         <div style="margin-top:16px;padding:12px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:0.85rem;color:var(--muted);line-height:1.6;">
@@ -140,7 +140,7 @@ def render_feed(days: list[dict]) -> str:
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">\n'
         '  <channel>\n'
-        '    <title>Jayahos News</title>\n'
+        '    <title>Jayahos News Today</title>\n'
         '    <link>https://jayahos.com/news/</link>\n'
         '    <atom:link href="https://jayahos.com/news/feed.xml" rel="self" type="application/rss+xml"/>\n'
         '    <language>ne</language>\n'
