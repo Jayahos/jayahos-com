@@ -22,7 +22,7 @@ TMP_AUDIO_DIR = ROOT / ".tmp_news_audio"
 RELEASE_TAG = "news-audio"
 GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 GEMINI_VOICE = "Aoede"
-VOICE_ATEMPO = "0.95"  # Slightly calmer steady pace
+VOICE_ATEMPO = "0.97"  # Base tempo per listening review
 
 NEPALI_MONTHS = {
     1: "जनवरी", 2: "फेब्रुअरी", 3: "मार्च", 4: "अप्रिल",
@@ -138,7 +138,7 @@ def build_bulletin_chunks(day: dict) -> list[Chunk]:
     for index, block in enumerate(blocks):
         parts = split_block(block)
         chunks.extend(Chunk(part) for part in parts[:-1])
-        pause = 1.5 if index == 0 else (0.9 if index < len(blocks) - 1 else 0.0)
+        pause = 1.5 if index in (0, len(blocks) - 2) else (1.2 if index < len(blocks) - 1 else 0.0)
         chunks.append(Chunk(parts[-1], pause))
     return chunks
 
@@ -225,9 +225,9 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
     outro_wav = out_mp3.with_suffix(".outro.wav")
 
     try:
-        silence_short = out_mp3.with_suffix(".sil09.wav")
+        silence_short = out_mp3.with_suffix(".sil12.wav")
         silence_intro = out_mp3.with_suffix(".sil15.wav")
-        _make_silence(silence_short, 0.9)
+        _make_silence(silence_short, 1.2)
         _make_silence(silence_intro, 1.5)
         temp_files.extend([silence_short, silence_intro])
 
@@ -244,8 +244,8 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
             voice_parts.append(part_wav)
             if pause == 1.5:
                 voice_parts.append(silence_intro)  # Breath after intro line
-            elif pause == 0.9:
-                voice_parts.append(silence_short)  # Breath between regions & before closing
+            elif pause == 1.2:
+                voice_parts.append(silence_short)  # Breath between regions
 
         inputs = []
         for p in voice_parts:
@@ -267,7 +267,7 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
                 [
                     "ffmpeg", "-y", "-i", str(voice_wav), "-i", str(bg_custom),
                     "-filter_complex",
-                    "[1:a]aloop=loop=-1:size=2e+09,aresample=24000,aformat=channel_layouts=mono,volume=0.12[bg];"
+                    "[1:a]aloop=loop=-1:size=2e+09,aresample=24000,aformat=channel_layouts=mono,volume=0.09[bg];"
                     "[0:a][bg]amix=inputs=2:duration=first:normalize=0",
                     str(bed_wav),
                 ],
