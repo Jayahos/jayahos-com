@@ -17,6 +17,21 @@ GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
 GEMINI_VOICE = "Kore"
 
 
+NEPALI_MONTHS = {
+    1: "जनवरी", 2: "फेब्रुअरी", 3: "मार्च", 4: "अप्रिल",
+    5: "मे", 6: "जुन", 7: "जुलाई", 8: "अगस्ट",
+    9: "सेप्टेम्बर", 10: "अक्टोबर", 11: "नोभेम्बर", 12: "डिसेम्बर",
+}
+
+
+def _spoken_date(date_str: str) -> str:
+    try:
+        y, m, d = (int(x) for x in date_str.split("-"))
+        return f"{y} {NEPALI_MONTHS.get(m, m)} {d}"
+    except Exception:
+        return date_str
+
+
 def build_bulletin_script(day: dict) -> str:
     section_cues = {
         "North Carolina": "नर्थ क्यारोलाइनाबाट,",
@@ -32,7 +47,7 @@ def build_bulletin_script(day: dict) -> str:
         "Do NOT read separate headlines or formal section headers; flow naturally between stories:\n",
         "नमस्कार।",
         teaser,
-        f"आज {day.get('date', '')}। म सारा आचार्य। यो हो जयहोस न्युज टुडे।",
+        f"आज {_spoken_date(day.get('date', ''))}। म सारा आचार्य। यो हो जयहोस न्युज टुडे।",
     ]
     for sec in day.get("sections", []):
         cue = section_cues.get(sec.get("name", ""), "")
