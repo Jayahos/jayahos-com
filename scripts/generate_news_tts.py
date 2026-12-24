@@ -96,7 +96,7 @@ def synthesize_gemini_mp3(prompt_text: str, api_key: str, out_mp3: Path) -> byte
     voice_wav = out_mp3.with_suffix(".voice.wav")
     pcm_path.write_bytes(base64.b64decode(b64_audio))
     subprocess.run(
-        ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm_path), "-filter:a", "atempo=0.94", str(voice_wav)],
+        ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm_path), "-filter:a", "atempo=0.97", str(voice_wav)],
         check=True,
         capture_output=True,
     )
