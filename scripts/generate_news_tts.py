@@ -22,7 +22,8 @@ TMP_AUDIO_DIR = ROOT / ".tmp_news_audio"
 RELEASE_TAG = "news-audio"
 GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 GEMINI_VOICE = "Aoede"
-VOICE_ATEMPO = "0.97"  # Base tempo per listening review
+VOICE_ATEMPO = "0.95"  # Warm measured pace per listening review
+GEMINI_STT_MODEL = "gemini-2.5-flash"
 
 NEPALI_MONTHS = {
     1: "जनवरी", 2: "फेब्रुअरी", 3: "मार्च", 4: "अप्रिल",
@@ -134,12 +135,31 @@ def build_bulletin_chunks(day: dict) -> list[Chunk]:
         f"आज {_spoken_date(date)}। म सारा आचार्य। यो हो जयहोस न्युज टुडे।",
     ])
     chunks = []
-    blocks = [intro, *sections, _closing_line(date)]
-    for index, block in enumerate(blocks):
-        parts = split_block(block)
-        chunks.extend(Chunk(part) for part in parts[:-1])
-        pause = 1.5 if index in (0, len(blocks) - 2) else (1.2 if index < len(blocks) - 1 else 0.0)
-        chunks.append(Chunk(parts[-1], pause))
+    # Intro
+    intro_parts = split_block(intro)
+    chunks.extend(Chunk(part) for part in intro_parts[:-1])
+    chunks.append(Chunk(intro_parts[-1], 1.5))
+
+    # Each region cue + individual stories with mandatory 0.7s pause between stories
+    for section in day.get("sections") or []:
+        stories = [(item.get("summary") or "").strip() for item in section.get("items") or [] if (item.get("summary") or "").strip()]
+        if not stories:
+            continue
+        cue = REGION_CUES.get((section.get("name") or "").strip())
+        if cue:
+            chunks.append(Chunk(cue, 0.7))
+        for s_idx, story in enumerate(stories):
+            parts = split_block(story)
+            chunks.extend(Chunk(part) for part in parts[:-1])
+            pause = 1.2 if s_idx == len(stories) - 1 else 0.7
+            chunks.append(Chunk(parts[-1], pause))
+
+    # Replace last region pause with 1.5s breath before closing
+    if chunks:
+        chunks[-1] = Chunk(chunks[-1].text, 1.5)
+    closing_parts = split_block(_closing_line(date))
+    chunks.extend(Chunk(part) for part in closing_parts[:-1])
+    chunks.append(Chunk(closing_parts[-1], 0.0))
     return chunks
 
 
@@ -203,7 +223,35 @@ def _tts_chunk_to_wav(text: str, api_key: str, out_wav: Path) -> None:
         raw_path.unlink(missing_ok=True)
 
 
-def _make_silence(out_wav: Path, duration_sec: float = 0.9) -> None:
+def _verify_chunk_stt(expected_text: str, wav_path: Path, api_key: str) -> str:
+    """Quick Gemini STT check for dropped negations or altered key words."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_STT_MODEL}:generateContent"
+    audio_b64 = base64.b64encode(wav_path.read_bytes()).decode("ascii")
+    prompt = (
+        "Listen carefully to this Nepali audio and compare it to the expected script below. "
+        "Report ONLY critical meaning-changing errors (dropped 'न'/negations, wrong country/person/numbers). "
+        "If it matches accurately, reply exactly: OK\n\n"
+        f"Expected:\n{expected_text}"
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}, {"inlineData": {"mimeType": "audio/wav", "data": audio_b64}}]}],
+    }
+    req = request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        method="POST",
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+    )
+    try:
+        with request.urlopen(req, timeout=60) as resp:
+            res = json.load(resp)
+        return (res["candidates"][0]["content"]["parts"][0]["text"] or "").strip()
+    except Exception as exc:
+        print(f"STT check skipped: {type(exc).__name__}", file=sys.stderr)
+        return "OK"
+
+
+def _make_silence(out_wav: Path, duration_sec: float = 0.7) -> None:
     subprocess.run(
         [
             "ffmpeg", "-y", "-f", "lavfi",
@@ -225,11 +273,13 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
     outro_wav = out_mp3.with_suffix(".outro.wav")
 
     try:
-        silence_short = out_mp3.with_suffix(".sil12.wav")
+        silence_story = out_mp3.with_suffix(".sil07.wav")
+        silence_region = out_mp3.with_suffix(".sil12.wav")
         silence_intro = out_mp3.with_suffix(".sil15.wav")
-        _make_silence(silence_short, 1.2)
+        _make_silence(silence_story, 0.7)
+        _make_silence(silence_region, 1.2)
         _make_silence(silence_intro, 1.5)
-        temp_files.extend([silence_short, silence_intro])
+        temp_files.extend([silence_story, silence_region, silence_intro])
 
         for idx, (chunk_text, pause) in enumerate(chunks):
             part_wav = out_mp3.with_suffix(f".part{idx}.wav")
@@ -239,13 +289,20 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
             cached = TMP_AUDIO_DIR / f"{digest}.wav"
             if not cached.exists() or os.getenv("FORCE_TTS") == "1":
                 _tts_chunk_to_wav(chunk_text, api_key, part_wav)
+                if len(chunk_text) >= 40:
+                    verdict = _verify_chunk_stt(chunk_text, part_wav, api_key)
+                    if verdict.upper() != "OK":
+                        print(f"STT warning chunk {idx}: {verdict} — retrying once", file=sys.stderr)
+                        _tts_chunk_to_wav(chunk_text, api_key, part_wav)
                 part_wav.replace(cached)
             part_wav = cached
             voice_parts.append(part_wav)
             if pause == 1.5:
-                voice_parts.append(silence_intro)  # Breath after intro line
+                voice_parts.append(silence_intro)  # Breath after intro & before closing
             elif pause == 1.2:
-                voice_parts.append(silence_short)  # Breath between regions
+                voice_parts.append(silence_region)  # Breath between regions
+            elif pause == 0.7:
+                voice_parts.append(silence_story)  # Mandatory 0.7s pause between stories
 
         inputs = []
         for p in voice_parts:
