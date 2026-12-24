@@ -21,8 +21,8 @@ CONTENT_DIR = ROOT / "content" / "news"
 TMP_AUDIO_DIR = ROOT / ".tmp_news_audio"
 RELEASE_TAG = "news-audio"
 GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
-GEMINI_VOICE = "Kore"
-VOICE_ATEMPO = "0.97"  # Kept as ear-tested by user
+GEMINI_VOICE = "Aoede"
+VOICE_ATEMPO = "0.95"  # Slightly calmer steady pace
 
 NEPALI_MONTHS = {
     1: "जनवरी", 2: "फेब्रुअरी", 3: "मार्च", 4: "अप्रिल",
@@ -42,9 +42,10 @@ REGION_CUES = {
 }
 
 STYLE_PREFIX = (
-    "Read this Nepali news segment in a calm, warm, understated NPR / Apple News Today style. "
+    "Read this Nepali news segment in a calm, warm, clear NPR / Apple News Today style. "
     "Read only the supplied script verbatim, including any opening teasers. "
-    "Keep a consistent pace and pitch. Pause briefly between stories. Do not add headings.\n\n"
+    "Keep a slow, steady, unhurried pace from start to finish. Do NOT speed up in later sentences. "
+    "Pause briefly between stories. Do not add headings.\n\n"
 )
 
 
