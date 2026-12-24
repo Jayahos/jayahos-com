@@ -2,12 +2,19 @@
 """Generate Nepali MP3 audio for Jayahos News Today using Gemini TTS."""
 
 import base64
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
+import time
+from datetime import datetime
 from pathlib import Path
+from typing import NamedTuple
 from urllib import request
+from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content" / "news"
@@ -15,7 +22,7 @@ TMP_AUDIO_DIR = ROOT / ".tmp_news_audio"
 RELEASE_TAG = "news-audio"
 GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
 GEMINI_VOICE = "Kore"
-
+VOICE_ATEMPO = "0.97"  # Kept as ear-tested by user
 
 NEPALI_MONTHS = {
     1: "जनवरी", 2: "फेब्रुअरी", 3: "मार्च", 4: "अप्रिल",
@@ -23,43 +30,107 @@ NEPALI_MONTHS = {
     9: "सेप्टेम्बर", 10: "अक्टोबर", 11: "नोभेम्बर", 12: "डिसेम्बर",
 }
 
-
 NEPALI_WEEKDAYS = {
     0: "सोमबार", 1: "मङ्गलबार", 2: "बुधबार", 3: "बिहीबार",
     4: "शुक्रबार", 5: "शनिबार", 6: "आइतबार",
 }
 
+REGION_CUES = {
+    "North Carolina": "नर्थ क्यारोलिनाबाट।",
+    "USA": "अब अमेरिकाभरिका मुख्य समाचार।",
+    "Nepal": "र अब नेपालतिर।",
+}
+
+STYLE_PREFIX = (
+    "Read this Nepali news segment in a calm, warm, understated NPR / Apple News Today style. "
+    "Read only the supplied script verbatim, including any opening teasers. "
+    "Keep a consistent pace and pitch. Pause briefly between stories. Do not add headings.\n\n"
+)
+
+
+def _parse_date(date_str: str) -> datetime | None:
+    try:
+        return datetime.strptime(date_str, "%Y-%m-%d")
+    except Exception:
+        return None
+
 
 def _spoken_date(date_str: str) -> str:
-    from datetime import datetime
-    try:
-        dt = datetime.strptime(date_str, "%Y-%m-%d")
-        return f"{dt.year} {NEPALI_MONTHS.get(dt.month, dt.month)} {dt.day}, {NEPALI_WEEKDAYS[dt.weekday()]}"
-    except Exception:
+    dt = _parse_date(date_str)
+    if not dt:
         return date_str
+    spoken = f"{NEPALI_WEEKDAYS[dt.weekday()]}, {dt.day} {NEPALI_MONTHS[dt.month]} {dt.year}"
+    return spoken.translate(str.maketrans("0123456789", "०१२३४५६७८९"))
 
 
-def build_bulletin_script(day: dict) -> str:
-    sections = day.get("sections", [])
-    teaser_parts = [
-        sec["items"][0]["headline"]
-        for sec in sections
-        if sec.get("items") and sec["items"][0].get("headline")
-    ][:3]
-    teaser = " ".join(f"{t}।" for t in teaser_parts)
+def _closing_line(date_str: str) -> str:
+    dt = _parse_date(date_str)
+    if dt and dt.weekday() in (4, 5, 6):  # Fri, Sat, Sun
+        return "आजका लागि यति नै। सोमबार फेरि भेटौँला। बिदा दिनुहोस्, नमस्ते।"
+    return "आजका लागि यति नै। भोलि फेरि भेटौँला। बिदा दिनुहोस्, नमस्ते।"
 
-    lines = [
-        "Read this Nepali news bulletin in a calm, warm, authoritative NPR / Apple News Today style. "
-        "Do NOT read separate headlines or formal section headers; flow naturally between stories:\n",
+
+class Chunk(NamedTuple):
+    text: str
+    pause_after: float = 0.0
+
+
+def split_block(block: str, limit: int = 900) -> list[str]:
+    """Prefer story boundaries, then sentence ends, then whitespace."""
+    parts = []
+    rest = block.strip()
+    while len(rest) > limit:
+        window = rest[:limit]
+        cut = rest.rfind("\n\n", 0, limit + 2)
+        if cut <= 0:
+            cut = max(
+                (m.end() for m in re.finditer(r"[।!?]|\.(?=\s)", rest[:limit + 1]) if m.end() <= limit),
+                default=0,
+            )
+        if not cut:
+            cut = max(window.rfind(" "), window.rfind("\n"))
+        if cut <= 0:
+            cut = limit
+        parts.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    if rest:
+        parts.append(rest)
+    return parts
+
+
+def build_bulletin_chunks(day: dict) -> list[Chunk]:
+    date = day["date"]
+    if not _parse_date(date):
+        raise ValueError("Invalid bulletin date")
+    teasers, sections = [], []
+    for section in day.get("sections") or []:
+        stories = []
+        for item in section.get("items") or []:
+            summary = (item.get("summary") or "").strip()
+            if not summary:
+                continue
+            title = (item.get("headline") or "").strip()
+            if not stories and title and len(teasers) < 3:
+                teasers.append(title if title.endswith(("।", "?", "!", ".")) else title + "।")
+            stories.append(summary)
+        if stories:
+            cue = REGION_CUES.get((section.get("name") or "").strip())
+            sections.append((cue + "\n" if cue else "") + "\n\n".join(stories))
+    if not sections:
+        raise ValueError("No usable news summaries, refusing to publish")
+    intro = "\n".join([
         "नमस्कार।",
-        teaser,
-        f"आज {_spoken_date(day.get('date', ''))}। म सारा आचार्य। यो हो जयहोस न्युज टुडे।",
-    ]
-    for sec in sections:
-        for item in sec.get("items", []):
-            lines.append(item.get("summary", ""))
-    lines.append("आजका लागि यति नै। भोलि फेरि भेटौँला। बिदा दिनुहोस्, नमस्ते।")
-    return "\n".join(lines)
+        *teasers,
+        f"आज {_spoken_date(date)}। म सारा आचार्य। यो हो जयहोस न्युज टुडे।",
+    ])
+    chunks = []
+    blocks = [intro, *sections, _closing_line(date)]
+    for index, block in enumerate(blocks):
+        parts = split_block(block)
+        chunks.extend(Chunk(part) for part in parts[:-1])
+        pause = 1.5 if index == 0 else (0.9 if index < len(blocks) - 1 else 0.0)
+        chunks.append(Chunk(parts[-1], pause))
+    return chunks
 
 
 def _find_asset(stem: str) -> Path | None:
@@ -71,10 +142,10 @@ def _find_asset(stem: str) -> Path | None:
     return None
 
 
-def synthesize_gemini_mp3(prompt_text: str, api_key: str, out_mp3: Path) -> bytes:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TTS_MODEL}:generateContent?key={api_key}"
+def _tts_chunk_to_wav(text: str, api_key: str, out_wav: Path) -> None:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TTS_MODEL}:generateContent"
     payload = {
-        "contents": [{"parts": [{"text": prompt_text}]}],
+        "contents": [{"parts": [{"text": STYLE_PREFIX + text}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
@@ -86,70 +157,169 @@ def synthesize_gemini_mp3(prompt_text: str, api_key: str, out_mp3: Path) -> byte
         url,
         data=json.dumps(payload).encode("utf-8"),
         method="POST",
-        headers={"Content-Type": "application/json"},
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
     )
-    with request.urlopen(req, timeout=120) as resp:
-        res = json.loads(resp.read().decode("utf-8"))
-
-    b64_audio = res["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
-    pcm_path = out_mp3.with_suffix(".pcm")
-    voice_wav = out_mp3.with_suffix(".voice.wav")
-    pcm_path.write_bytes(base64.b64decode(b64_audio))
-    subprocess.run(
-        ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm_path), "-filter:a", "atempo=0.97", str(voice_wav)],
-        check=True,
-        capture_output=True,
-    )
-
-    intro_asset = _find_asset("news-intro") or _find_asset("jayahos-news-intro")
-    outro_asset = _find_asset("news-outro") or _find_asset("jayahos-news-outro")
-    bg_custom = _find_asset("news-bg")
-
-    bed_wav = out_mp3.with_suffix(".bed.wav")
-    if bg_custom:
+    for attempt in range(4):
+        try:
+            with request.urlopen(req, timeout=120) as resp:
+                res = json.load(resp)
+            data = res["candidates"][0]["content"]["parts"][0]["inlineData"]
+            pcm = base64.b64decode(data["data"], validate=True)
+            if not pcm or len(pcm) % 2 or not any(pcm):
+                raise ValueError("Empty or malformed audio")
+            break
+        except HTTPError as exc:
+            if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 3:
+                raise
+        except (URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError):
+            if attempt == 3:
+                raise
+        time.sleep(2 ** (attempt + 1))
+    pcm_path = out_wav.with_suffix(".pcm")
+    pcm_path.write_bytes(pcm)
+    try:
         subprocess.run(
             [
-                "ffmpeg", "-y", "-i", str(voice_wav), "-i", str(bg_custom),
-                "-filter_complex", "[1:a]aloop=loop=-1:size=2e+09,volume=0.18[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2",
-                str(bed_wav),
+                "ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1",
+                "-i", str(pcm_path),
+                "-af", f"atempo={VOICE_ATEMPO},aresample=24000,aformat=channel_layouts=mono",
+                str(out_wav),
             ],
             check=True,
             capture_output=True,
         )
-    else:
-        bed_wav = voice_wav
+    finally:
+        pcm_path.unlink(missing_ok=True)
 
-    concat_parts = []
-    if intro_asset:
-        intro_wav = out_mp3.with_suffix(".intro.wav")
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", str(intro_asset), "-t", "5", "-af", "afade=t=out:st=3.5:d=1.5,volume=0.5", "-ar", "24000", "-ac", "1", str(intro_wav)],
-            check=True,
-            capture_output=True,
-        )
-        concat_parts.append(intro_wav)
-    concat_parts.append(bed_wav)
-    if outro_asset:
-        outro_wav = out_mp3.with_suffix(".outro.wav")
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", str(outro_asset), "-t", "10", "-af", "afade=t=in:st=0:d=1.5,afade=t=out:st=7.5:d=2.5,volume=0.5", "-ar", "24000", "-ac", "1", str(outro_wav)],
-            check=True,
-            capture_output=True,
-        )
-        concat_parts.append(outro_wav)
 
-    if len(concat_parts) == 1:
-        subprocess.run(["ffmpeg", "-y", "-i", str(concat_parts[0]), "-b:a", "64k", str(out_mp3)], check=True, capture_output=True)
-    else:
+def _make_silence(out_wav: Path, duration_sec: float = 0.9) -> None:
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-f", "lavfi",
+            "-i", "anullsrc=r=24000:cl=mono",
+            "-t", str(duration_sec),
+            str(out_wav),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> int:
+    temp_files: list[Path] = []
+    voice_parts: list[Path] = []
+    voice_wav = out_mp3.with_suffix(".voice.wav")
+    bed_wav = out_mp3.with_suffix(".bed.wav")
+    intro_wav = out_mp3.with_suffix(".intro.wav")
+    outro_wav = out_mp3.with_suffix(".outro.wav")
+
+    try:
+        silence_short = out_mp3.with_suffix(".sil09.wav")
+        silence_intro = out_mp3.with_suffix(".sil15.wav")
+        _make_silence(silence_short, 0.9)
+        _make_silence(silence_intro, 1.5)
+        temp_files.extend([silence_short, silence_intro])
+
+        for idx, (chunk_text, pause) in enumerate(chunks):
+            part_wav = out_mp3.with_suffix(f".part{idx}.wav")
+            digest = hashlib.sha256(
+                json.dumps([GEMINI_TTS_MODEL, GEMINI_VOICE, VOICE_ATEMPO, STYLE_PREFIX, chunk_text]).encode()
+            ).hexdigest()
+            cached = TMP_AUDIO_DIR / f"{digest}.wav"
+            if not cached.exists() or os.getenv("FORCE_TTS") == "1":
+                _tts_chunk_to_wav(chunk_text, api_key, part_wav)
+                part_wav.replace(cached)
+            part_wav = cached
+            voice_parts.append(part_wav)
+            if pause == 1.5:
+                voice_parts.append(silence_intro)  # Breath after intro line
+            elif pause == 0.9:
+                voice_parts.append(silence_short)  # Breath between regions & before closing
+
         inputs = []
-        for p in concat_parts:
+        for p in voice_parts:
             inputs.extend(["-i", str(p)])
-        fc = "".join(f"[{i}:a]" for i in range(len(concat_parts))) + f"concat=n={len(concat_parts)}:v=0:a=1[out]"
-        subprocess.run(["ffmpeg", "-y", *inputs, "-filter_complex", fc, "-map", "[out]", "-b:a", "64k", str(out_mp3)], check=True, capture_output=True)
+        fc = "".join(f"[{i}:a]" for i in range(len(voice_parts))) + f"concat=n={len(voice_parts)}:v=0:a=1[vout]"
+        subprocess.run(
+            ["ffmpeg", "-y", *inputs, "-filter_complex", fc, "-map", "[vout]", str(voice_wav)],
+            check=True,
+            capture_output=True,
+        )
+        temp_files.append(voice_wav)
 
-    for tmp in (pcm_path, voice_wav, bed_wav, out_mp3.with_suffix(".intro.wav"), out_mp3.with_suffix(".outro.wav")):
-        tmp.unlink(missing_ok=True)
-    return out_mp3.read_bytes()
+        intro_asset = _find_asset("news-intro") or _find_asset("jayahos-news-intro")
+        outro_asset = _find_asset("news-outro") or _find_asset("jayahos-news-outro")
+        bg_custom = _find_asset("news-bg")
+
+        if bg_custom:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(voice_wav), "-i", str(bg_custom),
+                    "-filter_complex",
+                    "[1:a]aloop=loop=-1:size=2e+09,aresample=24000,aformat=channel_layouts=mono,volume=0.18[bg];"
+                    "[0:a]asplit=2[voice][key];"
+                    "[bg][key]sidechaincompress=threshold=0.025:ratio=5:attack=15:release=350[low];"
+                    "[voice][low]amix=inputs=2:duration=first:normalize=0",
+                    str(bed_wav),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            temp_files.append(bed_wav)
+            main_track = bed_wav
+        else:
+            main_track = voice_wav
+
+        concat_parts = []
+        if intro_asset:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(intro_asset), "-t", "5",
+                    "-af", "afade=t=out:st=3.5:d=1.5,volume=0.5,aresample=24000,aformat=channel_layouts=mono",
+                    str(intro_wav),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            temp_files.append(intro_wav)
+            concat_parts.append(intro_wav)
+
+        concat_parts.append(main_track)
+
+        if outro_asset:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(outro_asset), "-t", "10",
+                    "-af", "afade=t=in:st=0:d=1.5,afade=t=out:st=7.5:d=2.5,volume=0.5,aresample=24000,aformat=channel_layouts=mono",
+                    str(outro_wav),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            temp_files.append(outro_wav)
+            concat_parts.append(outro_wav)
+
+        if len(concat_parts) == 1:
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(concat_parts[0]), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "24000", "-b:a", "64k", str(out_mp3)],
+                check=True,
+                capture_output=True,
+            )
+        else:
+            final_inputs = []
+            for p in concat_parts:
+                final_inputs.extend(["-i", str(p)])
+            final_fc = "".join(f"[{i}:a]" for i in range(len(concat_parts))) + f"concat=n={len(concat_parts)}:v=0:a=1,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=24000[out]"
+            subprocess.run(
+                ["ffmpeg", "-y", *final_inputs, "-filter_complex", final_fc, "-map", "[out]", "-b:a", "64k", str(out_mp3)],
+                check=True,
+                capture_output=True,
+            )
+
+        return out_mp3.stat().st_size
+    finally:
+        for tmp in temp_files:
+            tmp.unlink(missing_ok=True)
 
 
 def upload_to_release(mp3_path: Path) -> str:
@@ -171,19 +341,43 @@ def main() -> int:
         return 0
 
     TMP_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    for json_path in sorted(CONTENT_DIR.glob("*.json"), reverse=True):
-        day = json.loads(json_path.read_text(encoding="utf-8"))
-        if day.get("audio_url") and os.environ.get("FORCE_TTS") != "1":
-            continue
-        date_str = day["date"]
-        mp3_path = TMP_AUDIO_DIR / f"{date_str}.mp3"
-        mp3_bytes = synthesize_gemini_mp3(build_bulletin_script(day), api_key, mp3_path)
-        url = upload_to_release(mp3_path)
-        day["audio_url"] = url
-        day["audio_bytes"] = len(mp3_bytes)
-        json_path.write_text(json.dumps(day, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Generated & uploaded {mp3_path.name} ({len(mp3_bytes)} bytes)")
-    return 0
+    failed = False
+    force = os.getenv("FORCE_TTS") == "1"
+    for path in sorted(CONTENT_DIR.glob("*.json"), reverse=True):
+        try:
+            original = path.read_bytes()
+            day = json.loads(original)
+            previous = day.get("audio_script_hash")
+            # Preserve older published episodes without a fingerprint.
+            if day.get("audio_url") and not force and not previous:
+                continue
+            chunks = build_bulletin_chunks(day)
+            fingerprint = hashlib.sha256(json.dumps([chunk.text for chunk in chunks]).encode()).hexdigest()
+            if day.get("audio_url") and not force and previous == fingerprint:
+                continue
+            with tempfile.TemporaryDirectory(dir=TMP_AUDIO_DIR) as folder:
+                mp3 = Path(folder) / (day["date"] + ".mp3")
+                size = synthesize_gemini_mp3(chunks, api_key, mp3)
+                if not size or path.read_bytes() != original:
+                    raise RuntimeError("Empty MP3 or source changed during generation")
+                day.update(
+                    audio_url=upload_to_release(mp3),
+                    audio_bytes=size,
+                    audio_script_hash=fingerprint,
+                )
+                updated = Path(folder) / path.name
+                updated.write_text(json.dumps(day, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                updated.replace(path)
+                print(f"Uploaded {mp3.name} ({size} bytes)")
+        except Exception as exc:
+            failed = True
+            print(f"{path.name}: {exc}", file=sys.stderr)
+            if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:
+                detail = exc.stderr
+                if isinstance(detail, bytes):
+                    detail = detail.decode("utf-8", errors="replace")
+                print(detail[-800:], file=sys.stderr)
+    return int(failed)
 
 
 if __name__ == "__main__":
