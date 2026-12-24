@@ -23,7 +23,7 @@ RELEASE_TAG = "news-audio"
 GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 GEMINI_VOICE = "Aoede"
 VOICE_ATEMPO = "0.95"  # Warm measured pace per listening review
-GEMINI_STT_MODEL = "gemini-2.5-flash"
+GEMINI_STT_MODEL = "gemini-3.8-flash"
 
 NEPALI_MONTHS = {
     1: "जनवरी", 2: "फेब्रुअरी", 3: "मार्च", 4: "अप्रिल",
@@ -288,11 +288,14 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
             ).hexdigest()
             cached = TMP_AUDIO_DIR / f"{digest}.wav"
             if not cached.exists() or os.getenv("FORCE_TTS") == "1":
+                if idx > 0:
+                    time.sleep(6.5)  # Stay under 10 RPM limit for gemini-3.8-flash-tts
                 _tts_chunk_to_wav(chunk_text, api_key, part_wav)
                 if len(chunk_text) >= 40:
                     verdict = _verify_chunk_stt(chunk_text, part_wav, api_key)
                     if verdict.upper() != "OK":
                         print(f"STT warning chunk {idx}: {verdict} — retrying once", file=sys.stderr)
+                        time.sleep(6.5)
                         _tts_chunk_to_wav(chunk_text, api_key, part_wav)
                 part_wav.replace(cached)
             part_wav = cached
