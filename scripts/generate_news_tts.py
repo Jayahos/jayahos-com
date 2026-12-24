@@ -33,13 +33,12 @@ def _spoken_date(date_str: str) -> str:
 
 
 def build_bulletin_script(day: dict) -> str:
-    section_cues = {
-        "North Carolina": "नर्थ क्यारोलाइनाबाट,",
-        "USA": "अब अमेरिकाका प्रमुख समाचार,",
-        "Nepal": "अनि नेपालबाट,",
-    }
-    all_items = [item for sec in day.get("sections", []) for item in sec.get("items", [])]
-    teaser_parts = [item.get("headline", "") for item in all_items[:3] if item.get("headline")]
+    sections = day.get("sections", [])
+    teaser_parts = [
+        sec["items"][0]["headline"]
+        for sec in sections
+        if sec.get("items") and sec["items"][0].get("headline")
+    ][:3]
     teaser = " ".join(f"{t}।" for t in teaser_parts)
 
     lines = [
@@ -49,10 +48,7 @@ def build_bulletin_script(day: dict) -> str:
         teaser,
         f"आज {_spoken_date(day.get('date', ''))}। म सारा आचार्य। यो हो जयहोस न्युज टुडे।",
     ]
-    for sec in day.get("sections", []):
-        cue = section_cues.get(sec.get("name", ""), "")
-        if cue:
-            lines.append(cue)
+    for sec in sections:
         for item in sec.get("items", []):
             lines.append(item.get("summary", ""))
     lines.append("आजका लागि यति नै। भोलि फेरि भेटौँला। बिदा दिनुहोस्, नमस्ते।")
