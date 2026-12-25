@@ -17,12 +17,12 @@
     </itunes:category>
     <itunes:image href="https://jayahos.com/assets/images/podcast-cover.png"/>
     <item>
-      <title>दैनिक समाचार ब्रिफिङ — डिसेम्बर १९, २०२६</title>
-      <link>https://jayahos.com/news/#2026-12-19</link>
-      <guid isPermaLink="true">https://jayahos.com/news/#2026-12-19</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
-      <description>दैनिक समाचार ब्रिफिङ — डिसेम्बर १९, २०२६</description>
-      <enclosure url="https://github.com/Jayahos/jayahos-com/releases/download/news-audio/2026-12-19.mp3" length="2493059" type="audio/mpeg"/>
+      <title>जयहोस न्युज टुडे — 2026-12-24</title>
+      <link>https://jayahos.com/news/#2026-12-24</link>
+      <guid isPermaLink="true">https://jayahos.com/news/#2026-12-24</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
+      <description>जयहोस न्युज टुडे — 2026-12-24</description>
+      <enclosure url="https://github.com/Jayahos/jayahos-com/releases/download/news-audio/2026-12-24.mp3" length="1671875" type="audio/mpeg"/>
     </item>
   </channel>
 </rss>
