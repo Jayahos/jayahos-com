@@ -168,7 +168,7 @@ def render_feed(days: list[dict]) -> str:
         '    <itunes:category text="News">\n'
         '      <itunes:category text="Daily News"/>\n'
         '    </itunes:category>\n'
-        '    <itunes:image href="https://jayahos.com/assets/images/podcast-cover.png"/>\n'
+        '    <itunes:image href="https://jayahos.com/assets/images/news-podcast-cover.png"/>\n'
         + "\n".join(items)
         + "\n  </channel>\n</rss>\n"
     )
