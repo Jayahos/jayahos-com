@@ -60,11 +60,25 @@ def render_index(days: list[dict]) -> str:
                 + "".join(items_html)
                 + '</div></div>'
             )
+        sources_links = []
+        for sec in day.get("sections", []):
+            for item in sec.get("items", []):
+                src = html.escape(item.get("source", ""))
+                url = html.escape(item.get("url", ""))
+                if src and url:
+                    sources_links.append(f'<a href="{url}" target="_blank" rel="noopener" style="font-size:0.84rem;color:var(--accent);text-decoration:none;">{src} ↗</a>')
+        sources_html = (
+            '<div style="margin-top:10px;font-size:0.84rem;color:var(--muted);line-height:1.8;">'
+            '<strong>स्रोतहरू:</strong> ' + ' · '.join(sources_links) + '</div>'
+            if sources_links
+            else ""
+        )
         sections_html.append(
             f'<section style="padding:22px 0;border-top:1px solid var(--border);">'
             f'<div style="font-size:0.85rem;color:var(--muted);margin-bottom:6px;">{date_str}</div>'
             f'<h2 style="margin:0 0 8px;font-size:1.25rem;">{title}</h2>'
             f'{audio_block}'
+            f'{sources_html}'
             + '</section>'
         )
 
