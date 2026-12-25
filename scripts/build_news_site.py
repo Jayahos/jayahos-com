@@ -61,11 +61,10 @@ def render_index(days: list[dict]) -> str:
                 + '</div></div>'
             )
         sections_html.append(
-            f'<section style="padding:28px 0;border-top:1px solid var(--border);">'
+            f'<section style="padding:22px 0;border-top:1px solid var(--border);">'
             f'<div style="font-size:0.85rem;color:var(--muted);margin-bottom:6px;">{date_str}</div>'
-            f'<h2 style="margin:0 0 8px;font-size:1.45rem;">{title}</h2>'
+            f'<h2 style="margin:0 0 8px;font-size:1.25rem;">{title}</h2>'
             f'{audio_block}'
-            + "".join(sec_blocks)
             + '</section>'
         )
 
@@ -76,7 +75,8 @@ def render_index(days: list[dict]) -> str:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jayahos News Today — जयहोस न्युज टुडे</title>
-  <meta name="description" content="नर्थ क्यारोलाइना, अमेरिका र नेपालका दैनिक १२ समाचारको मौलिक नेपाली सार र अडियो बुलेटिन।" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="नर्थ क्यारोलाइना, अमेरिका र नेपालका दैनिक समाचारको अडियो बुलेटिन।" />
   <link rel="stylesheet" href="/assets/theme.css" />
   <script src="/assets/theme.js" defer></script>
 </head>
