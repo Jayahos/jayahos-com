@@ -412,7 +412,7 @@ def main() -> int:
     TMP_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     failed = False
     force = os.getenv("FORCE_TTS") == "1"
-    for path in sorted(CONTENT_DIR.glob("*.json"), reverse=True):
+    for path in sorted(CONTENT_DIR.glob("*.json"), reverse=True)[:1]:
         try:
             original = path.read_bytes()
             day = json.loads(original)
