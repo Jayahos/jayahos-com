@@ -39,7 +39,10 @@ NEPALI_WEEKDAYS = {
 REGION_CUES = {
     "North Carolina": "सुरुमा नर्थ क्यारोलिनाका समाचार।",
     "USA": "अब लागौँ अमेरिकाका समाचारतिर।",
-    "Nepal": "र अन्त्यमा नेपालका समाचार।",
+    "Nepal": "अब नेपालका समाचार।",
+    "Science & Tech": "अब विज्ञान र प्रविधिका समाचार।",
+    "Sports": "अब खेलकुदका समाचार।",
+    "Market Overview": "अब आजको बजारको संक्षिप्त अवस्था।",
 }
 
 STYLE_PREFIX = (
@@ -113,7 +116,8 @@ def build_bulletin_chunks(day: dict) -> list[Chunk]:
     date = day["date"]
     if not _parse_date(date):
         raise ValueError("Invalid bulletin date")
-    teasers, sections = [], []
+    teasers = []
+    non_empty_sections = []
     for section in day.get("sections") or []:
         stories = []
         for item in section.get("items") or []:
@@ -125,9 +129,8 @@ def build_bulletin_chunks(day: dict) -> list[Chunk]:
                 teasers.append(title if title.endswith(("।", "?", "!", ".")) else title + "।")
             stories.append(summary)
         if stories:
-            cue = REGION_CUES.get((section.get("name") or "").strip())
-            sections.append((cue + "\n" if cue else "") + "\n\n".join(stories))
-    if not sections:
+            non_empty_sections.append(((section.get("name") or "").strip(), stories))
+    if not non_empty_sections:
         raise ValueError("No usable news summaries, refusing to publish")
     intro = "\n".join([
         "नमस्कार।",
@@ -141,11 +144,10 @@ def build_bulletin_chunks(day: dict) -> list[Chunk]:
     chunks.append(Chunk(intro_parts[-1], 1.5))
 
     # Each region cue + individual stories with mandatory 0.7s pause between stories
-    for section in day.get("sections") or []:
-        stories = [(item.get("summary") or "").strip() for item in section.get("items") or [] if (item.get("summary") or "").strip()]
-        if not stories:
-            continue
-        cue = REGION_CUES.get((section.get("name") or "").strip())
+    for sec_idx, (sec_name, stories) in enumerate(non_empty_sections):
+        cue = REGION_CUES.get(sec_name)
+        if cue and sec_idx == len(non_empty_sections) - 1 and len(non_empty_sections) > 1:
+            cue = "र अन्त्यमा " + cue.removeprefix("अब ")
         if cue:
             chunks.append(Chunk(cue, 0.7))
         for s_idx, story in enumerate(stories):
