@@ -1,8 +1,8 @@
 {
   "date": "2026-12-25",
   "title": "जयहोस न्युज टुडे — 2026-12-25",
-  "audio_url": "",
-  "audio_bytes": 0,
+  "audio_url": "https://github.com/Jayahos/jayahos-com/releases/download/news-audio/2026-12-25.mp3",
+  "audio_bytes": 2968067,
   "sections": [
     {
       "name": "North Carolina",
@@ -71,5 +71,6 @@
         }
       ]
     }
-  ]
+  ],
+  "audio_script_hash": "36ac11645b1c498af0e01b9d8f756debf2b8716da5d12d4dc78916426d3918c2"
 }
