@@ -38,11 +38,12 @@ NEPALI_WEEKDAYS = {
 
 REGION_CUES = {
     "North Carolina": "सुरुमा नर्थ क्यारोलिनाका समाचार।",
-    "USA": "अब लागौँ अमेरिकाका समाचारतिर।",
-    "Nepal": "अब नेपालका समाचार।",
-    "Science & Tech": "अब विज्ञान र प्रविधिका समाचार।",
-    "Sports": "अब खेलकुदका समाचार।",
-    "Market Overview": "अब आजको बजारको संक्षिप्त अवस्था।",
+    "USA": "त्यस्तै अमेरिकाका समाचार।",
+    "World": "अब विदेशतिर लागौँ।",
+    "Science & Tech": "अनि विज्ञान र प्रविधिमा आज।",
+    "Nepal": "नेपालमा।",
+    "Sports": "अनि खेलकुदमा।",
+    "Market Overview": "अब सेयर बजारसम्बन्धी जानकारी।",
 }
 
 STYLE_PREFIX = (
@@ -147,7 +148,11 @@ def build_bulletin_chunks(day: dict) -> list[Chunk]:
     for sec_idx, (sec_name, stories) in enumerate(non_empty_sections):
         cue = REGION_CUES.get(sec_name)
         if cue and sec_idx == len(non_empty_sections) - 1 and len(non_empty_sections) > 1:
-            cue = "र अन्त्यमा " + cue.removeprefix("अब ")
+            for prefix in ("अब ", "अनि ", "त्यस्तै ", "सुरुमा "):
+                if cue.startswith(prefix):
+                    cue = cue[len(prefix):]
+                    break
+            cue = "र अन्त्यमा " + cue
         if cue:
             chunks.append(Chunk(cue, 0.7))
         for s_idx, story in enumerate(stories):
