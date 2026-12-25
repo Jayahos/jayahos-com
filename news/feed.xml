@@ -17,6 +17,14 @@
     </itunes:category>
     <itunes:image href="https://jayahos.com/assets/images/podcast-cover.png"/>
     <item>
+      <title>जयहोस न्युज टुडे — 2026-12-25</title>
+      <link>https://jayahos.com/news/#2026-12-25</link>
+      <guid isPermaLink="true">https://jayahos.com/news/#2026-12-25</guid>
+      <pubDate>Fri, 25 Dec 2026 12:00:00 +0000</pubDate>
+      <description>जयहोस न्युज टुडे — 2026-12-25</description>
+      <enclosure url="https://github.com/Jayahos/jayahos-com/releases/download/news-audio/2026-12-25.mp3" length="3073283" type="audio/mpeg"/>
+    </item>
+    <item>
       <title>जयहोस न्युज टुडे — 2026-12-24</title>
       <link>https://jayahos.com/news/#2026-12-24</link>
       <guid isPermaLink="true">https://jayahos.com/news/#2026-12-24</guid>
