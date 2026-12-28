@@ -3,15 +3,51 @@
 
 import html
 import json
+import re
+import sys
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content" / "news"
 NEWS_DIR = ROOT / "news"
 INDEX_OUT = NEWS_DIR / "index.html"
 FEED_OUT = NEWS_DIR / "feed.xml"
+
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def sanitize_url(url: str) -> str:
+    if not isinstance(url, str):
+        return ""
+    url = url.strip()
+    if not url or CONTROL_CHAR_RE.search(url) or "\\" in url or url.startswith("//"):
+        return ""
+    parsed = urlsplit(url)
+    decoded_path = unquote(parsed.path)
+    if (
+        CONTROL_CHAR_RE.search(decoded_path)
+        or "\\" in decoded_path
+        or decoded_path.startswith("//")
+        or ".." in decoded_path.split("/")
+    ):
+        return ""
+    if parsed.scheme.lower() in ("http", "https") and parsed.netloc:
+        return url
+    return ""
+
+
+def validate_date(date_val) -> str:
+    if not isinstance(date_val, str) or not DATE_RE.fullmatch(date_val):
+        return ""
+    try:
+        datetime.strptime(date_val, "%Y-%m-%d")
+    except ValueError:
+        return ""
+    return date_val
 
 
 def load_days() -> list[dict]:
@@ -26,46 +62,28 @@ def load_days() -> list[dict]:
 def render_index(days: list[dict]) -> str:
     sections_html = []
     for day in days:
-        date_str = html.escape(day.get("date", ""))
-        title = html.escape(day.get("title", f"समाचार — {date_str}"))
-        audio_url = day.get("audio_url", "")
+        raw_date = validate_date(day.get("date", ""))
+        if not raw_date:
+            print(f"Warning: skipping news entry with invalid date: {day.get('date')!r}", file=sys.stderr)
+            continue
+        date_str = html.escape(raw_date, quote=True)
+        title = html.escape(day.get("title", f"समाचार — {raw_date}"), quote=True)
+        audio_url = sanitize_url(day.get("audio_url", ""))
         audio_block = (
             f'<div class="post-audio" style="margin: 14px 0 22px;">'
             f'<div style="font-size:0.85rem;font-weight:600;color:var(--muted);margin-bottom:6px;">सुन्नुहोस्</div>'
-            f'<audio controls preload="metadata" style="width:100%;height:40px;"><source src="{html.escape(audio_url)}" type="audio/mpeg"/></audio>'
+            f'<audio controls preload="metadata" style="width:100%;height:40px;"><source src="{html.escape(audio_url, quote=True)}" type="audio/mpeg"/></audio>'
             f'</div>'
             if audio_url
             else ""
         )
-        sec_blocks = []
-        for sec in day.get("sections", []):
-            sec_name = html.escape(sec.get("name", ""))
-            items_html = []
-            for item in sec.get("items", []):
-                h = html.escape(item.get("headline", ""))
-                s = html.escape(item.get("summary", ""))
-                src = html.escape(item.get("source", ""))
-                url = html.escape(item.get("url", "#"))
-                items_html.append(
-                    f'<article class="card" style="padding:18px;border:1px solid var(--border);border-radius:12px;background:var(--surface);">'
-                    f'<h4 style="margin:0 0 8px;font-size:1.02rem;">{h}</h4>'
-                    f'<p style="margin:0 0 10px;color:var(--muted);font-size:0.93rem;line-height:1.6;">{s}</p>'
-                    f'<a href="{url}" target="_blank" rel="noopener" style="font-size:0.83rem;color:var(--accent);text-decoration:none;">स्रोत: {src} ↗</a>'
-                    f'</article>'
-                )
-            sec_blocks.append(
-                f'<div style="margin-top:22px;">'
-                f'<h3 style="font-size:0.95rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:12px;">{sec_name}</h3>'
-                f'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">'
-                + "".join(items_html)
-                + '</div></div>'
-            )
         sources_links = []
         for sec in day.get("sections", []):
             for item in sec.get("items", []):
-                src = html.escape(item.get("source", ""))
-                url = html.escape(item.get("url", ""))
-                if src and url:
+                src = html.escape(item.get("source", ""), quote=True)
+                raw_url = sanitize_url(item.get("url", ""))
+                if src and raw_url:
+                    url = html.escape(raw_url, quote=True)
                     sources_links.append(f'<a href="{url}" target="_blank" rel="noopener" style="font-size:0.84rem;color:var(--accent);text-decoration:none;">{src} ↗</a>')
         sources_html = (
             '<div style="margin-top:10px;font-size:0.84rem;color:var(--muted);line-height:1.8;">'
@@ -130,23 +148,29 @@ def render_index(days: list[dict]) -> str:
 def render_feed(days: list[dict]) -> str:
     items = []
     for day in days:
-        audio_url = day.get("audio_url", "")
+        audio_url = sanitize_url(day.get("audio_url", ""))
         if not audio_url:
             continue
-        date_str = day["date"]
-        title = html.escape(day.get("title", f"Jayahos News — {date_str}"))
+        date_str = validate_date(day.get("date", ""))
+        if not date_str:
+            print(f"Warning: skipping news feed entry with invalid date: {day.get('date')!r}", file=sys.stderr)
+            continue
+        title = html.escape(day.get("title", f"Jayahos News — {date_str}"), quote=True)
         link = f"https://jayahos.com/news/#{date_str}"
         dt = datetime.strptime(date_str, "%Y-%m-%d").replace(hour=12, tzinfo=timezone.utc)
         pub_date = format_datetime(dt)
-        length = int(day.get("audio_bytes", 0))
+        try:
+            length = max(0, int(day.get("audio_bytes") or 0))
+        except (TypeError, ValueError):
+            length = 0
         items.append(
             "    <item>\n"
             f"      <title>{title}</title>\n"
-            f"      <link>{link}</link>\n"
-            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
-            f"      <pubDate>{pub_date}</pubDate>\n"
+            f"      <link>{html.escape(link, quote=True)}</link>\n"
+            f"      <guid isPermaLink=\"true\">{html.escape(link, quote=True)}</guid>\n"
+            f"      <pubDate>{html.escape(pub_date, quote=True)}</pubDate>\n"
             f"      <description>{title}</description>\n"
-            f"      <enclosure url=\"{html.escape(audio_url)}\" length=\"{length}\" type=\"audio/mpeg\"/>\n"
+            f"      <enclosure url=\"{html.escape(audio_url, quote=True)}\" length=\"{length}\" type=\"audio/mpeg\"/>\n"
             "    </item>"
         )
 

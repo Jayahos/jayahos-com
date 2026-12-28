@@ -312,19 +312,33 @@
       btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     }
 
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isValidSlug(s) {
+      return typeof s === "string" && /^[a-z0-9-]+$/.test(s);
+    }
+
     let allPosts = [];
     let currentCategory = "All";
 
     function renderPosts() {
       const container = document.getElementById("writings-list");
+      const validPosts = allPosts.filter(p => p && isValidSlug(p.slug));
       const filtered = currentCategory === "All"
-        ? allPosts
-        : allPosts.filter(p => (p.category || "").toLowerCase() === currentCategory.toLowerCase());
+        ? validPosts
+        : validPosts.filter(p => (p.category || "").toLowerCase() === currentCategory.toLowerCase());
 
       if (filtered.length === 0) {
-        const msg = allPosts.length === 0
+        const msg = validPosts.length === 0
           ? "The first piece is on its way. This space is ready for essays, reflections, and quiet questions."
-          : `No writings published under "${currentCategory}" yet.`;
+          : `No writings published under "${escapeHtml(currentCategory)}" yet.`;
         container.innerHTML = `
           <div class="empty-state">
             <h2>Nothing here yet</h2>
@@ -337,16 +351,16 @@
       container.innerHTML = filtered.map(post => `
         <article class="writing-card">
           <div class="writing-meta">
-            <span class="writing-cat">${post.category}</span>
+            <span class="writing-cat">${escapeHtml(post.category)}</span>
             <span>·</span>
-            <span>${post.language}</span>
+            <span>${escapeHtml(post.language)}</span>
             <span>·</span>
-            <time datetime="${post.date}">${post.date}</time>
+            <time datetime="${escapeHtml(post.date)}">${escapeHtml(post.date)}</time>
             <span>·</span>
-            <span>${post.readingTime}</span>
+            <span>${escapeHtml(post.readingTime)}</span>
           </div>
-          <h2>${post.title}</h2>
-          <p>${post.description}</p>
+          <h2>${escapeHtml(post.title)}</h2>
+          <p>${escapeHtml(post.description)}</p>
           <a class="read-more" href="/writings/${encodeURIComponent(post.slug)}/">Read More →</a>
         </article>
       `).join("");

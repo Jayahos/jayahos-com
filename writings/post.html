@@ -228,17 +228,111 @@
       btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     }
 
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isValidSlug(s) {
+      return typeof s === "string" && /^[a-z0-9-]+$/.test(s);
+    }
+
+    function safeUrl(rawUrl) {
+      if (typeof rawUrl !== "string") return "";
+      const trimmed = rawUrl.trim();
+      if (!trimmed || /[\x00-\x1f\x7f\\]/.test(trimmed) || trimmed.startsWith("//")) {
+        return "";
+      }
+      const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+      if (!hasScheme && !trimmed.startsWith("/")) {
+        return "";
+      }
+      const withoutQueryFrag = trimmed.split(/[?#]/, 1)[0];
+      let rawPath = withoutQueryFrag;
+      if (hasScheme) {
+        const afterScheme = withoutQueryFrag.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "");
+        const slashIdx = afterScheme.indexOf("/");
+        rawPath = slashIdx === -1 ? "" : afterScheme.slice(slashIdx);
+      }
+      let decodedRawPath;
+      try {
+        decodedRawPath = decodeURIComponent(rawPath);
+      } catch {
+        return "";
+      }
+      if (
+        /[\x00-\x1f\x7f\\]/.test(decodedRawPath) ||
+        decodedRawPath.startsWith("//") ||
+        decodedRawPath.split("/").includes("..")
+      ) {
+        return "";
+      }
+      let parsed;
+      try {
+        parsed = new URL(trimmed, window.location.origin);
+      } catch {
+        return "";
+      }
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        return "";
+      }
+      if (!hasScheme && parsed.origin !== window.location.origin) {
+        return "";
+      }
+      let decodedPath;
+      try {
+        decodedPath = decodeURIComponent(parsed.pathname);
+      } catch {
+        return "";
+      }
+      if (
+        /[\x00-\x1f\x7f\\]/.test(decodedPath) ||
+        decodedPath.startsWith("//") ||
+        decodedPath.split("/").includes("..")
+      ) {
+        return "";
+      }
+      return trimmed;
+    }
+
     function renderMarkdown(md) {
       const lines = md.replace(/\r\n/g, "\n").split("\n");
       let html = "";
       let inList = false;
       let listTag = "ul";
 
-      const inline = (s) => s
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g, "<em>$1</em>")
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      const inline = (s) => {
+        const tokens = [];
+        let nonce = 0;
+        let prefix = "@@MDTOK";
+        while (s.includes(prefix)) {
+          nonce += 1;
+          prefix = `@@MDTOK${nonce}_`;
+        }
+        const withPlaceholders = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawUrl) => {
+          const safe = safeUrl(rawUrl);
+          const formattedLabel = escapeHtml(label)
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*(.+?)\*/g, "<em>$1</em>");
+          const replacement = safe
+            ? `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener">${formattedLabel}</a>`
+            : formattedLabel;
+          const key = `${prefix}${tokens.length}@@`;
+          tokens.push(replacement);
+          return key;
+        });
+        let out = escapeHtml(withPlaceholders)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>");
+        for (let idx = tokens.length - 1; idx >= 0; idx--) {
+          out = out.replace(`${prefix}${idx}@@`, () => tokens[idx]);
+        }
+        return out;
+      };
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
@@ -285,6 +379,8 @@
 
     if (!slug) {
       document.getElementById("post-content").innerHTML = `<p style="color: var(--muted);">No article specified. <a href="/writings/" style="color: var(--accent);">Return to Writings</a>.</p>`;
+    } else if (!isValidSlug(slug)) {
+      document.getElementById("post-content").innerHTML = `<p style="color: var(--muted);">Article not found. <a href="/writings/" style="color: var(--accent);">Return to Writings</a>.</p>`;
     } else {
       Promise.all([
         fetch("posts.json").then(r => r.json()),
@@ -304,17 +400,17 @@
         document.getElementById("post-content").innerHTML = `
           <article>
             <div class="post-meta">
-              <span class="post-cat">${meta.category}</span>
+              <span class="post-cat">${escapeHtml(meta.category)}</span>
               <span>·</span>
-              <span>${meta.language}</span>
+              <span>${escapeHtml(meta.language)}</span>
               <span>·</span>
-              <time datetime="${meta.date}">${meta.date}</time>
+              <time datetime="${escapeHtml(meta.date)}">${escapeHtml(meta.date)}</time>
               <span>·</span>
-              <span>${meta.readingTime}</span>
+              <span>${escapeHtml(meta.readingTime)}</span>
             </div>
-            <h1 class="post-title">${meta.title}</h1>
-            ${meta.subtitle ? `<p class="post-subtitle">${meta.subtitle}</p>` : ""}
-            <div class="post-author">By ${meta.author || "Vijaya Acharya"}</div>
+            <h1 class="post-title">${escapeHtml(meta.title)}</h1>
+            ${meta.subtitle ? `<p class="post-subtitle">${escapeHtml(meta.subtitle)}</p>` : ""}
+            <div class="post-author">By ${escapeHtml(meta.author || "Vijaya Acharya")}</div>
             <div class="prose">${renderMarkdown(md)}</div>
             <div class="share-bar">
               <a href="/writings/" class="back-link" style="margin-bottom: 0;">← Back to Writings</a>

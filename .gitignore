@@ -14,6 +14,7 @@ node_modules/
 dist/
 build/
 .cache/
+.tmp_news_audio/
 
 # Python
 __pycache__/

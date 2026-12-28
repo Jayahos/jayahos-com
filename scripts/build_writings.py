@@ -12,6 +12,7 @@ import json
 import os
 import re
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 WRITINGS_DIR = ROOT / "writings"
@@ -21,6 +22,49 @@ SITEMAP_PATH = ROOT / "sitemap.xml"
 PODCAST_PATH = ROOT / "podcast.xml"
 
 BASE_URL = "https://jayahos.com"
+SLUG_RE = re.compile(r"^[a-z0-9-]+$")
+CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def validate_slug(slug: str) -> str:
+    if not isinstance(slug, str) or not SLUG_RE.fullmatch(slug):
+        raise ValueError(f"Invalid post slug: {slug!r}")
+    writings_root = WRITINGS_DIR.resolve()
+    posts_root = POSTS_SRC.resolve()
+    if not (WRITINGS_DIR / slug).resolve().is_relative_to(writings_root):
+        raise ValueError(f"Slug escapes writings directory: {slug!r}")
+    if not (POSTS_SRC / f"{slug}.md").resolve().is_relative_to(posts_root):
+        raise ValueError(f"Slug escapes posts source directory: {slug!r}")
+    return slug
+
+
+def sanitize_url(url: str, *, allow_root_relative: bool = False) -> str:
+    if not isinstance(url, str):
+        return ""
+    url = url.strip()
+    if not url or CONTROL_CHAR_RE.search(url) or "\\" in url or url.startswith("//"):
+        return ""
+    parsed = urlsplit(url)
+    decoded_path = unquote(parsed.path)
+    if (
+        CONTROL_CHAR_RE.search(decoded_path)
+        or "\\" in decoded_path
+        or decoded_path.startswith("//")
+        or ".." in decoded_path.split("/")
+    ):
+        return ""
+    scheme = parsed.scheme.lower()
+    if scheme in ("http", "https") and parsed.netloc:
+        return url
+    if (
+        allow_root_relative
+        and not scheme
+        and not parsed.netloc
+        and parsed.path.startswith("/")
+        and not parsed.path.startswith("//")
+    ):
+        return url
+    return ""
 
 
 def strip_md_markers(s: str) -> str:
@@ -52,19 +96,49 @@ def md_to_html(md: str, title: str = "", subtitle: str = "") -> str:
     list_tag = "ul"
 
     def inline(s: str) -> str:
-        s = html.escape(s, quote=False)
-        s = re.sub(
-            r"!\[([^\]]*)\]\(([^)]+)\)",
-            r'<img src="\2" alt="\1" loading="lazy" />',
-            s,
-        )
+        tokens: list[str] = []
+        nonce = 0
+        prefix = "@@MDTOK"
+        while prefix in s:
+            nonce += 1
+            prefix = f"@@MDTOK{nonce}_"
+
+        def _alloc(rendered: str) -> str:
+            key = f"{prefix}{len(tokens)}@@"
+            tokens.append(rendered)
+            return key
+
+        def _format_label(label: str) -> str:
+            escaped_label = html.escape(label, quote=True)
+            escaped_label = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped_label)
+            escaped_label = re.sub(r"\*(.+?)\*", r"<em>\1</em>", escaped_label)
+            return escaped_label
+
+        def _replace_img(m: re.Match) -> str:
+            alt, raw_url = m.group(1), m.group(2)
+            safe = sanitize_url(raw_url.strip(), allow_root_relative=True)
+            escaped_alt = html.escape(alt, quote=True)
+            if safe:
+                escaped_url = html.escape(safe, quote=True)
+                return _alloc(f'<img src="{escaped_url}" alt="{escaped_alt}" loading="lazy" />')
+            return _alloc(escaped_alt)
+
+        def _replace_link(m: re.Match) -> str:
+            label, raw_url = m.group(1), m.group(2)
+            safe = sanitize_url(raw_url.strip(), allow_root_relative=True)
+            formatted_label = _format_label(label)
+            if safe:
+                escaped_url = html.escape(safe, quote=True)
+                return _alloc(f'<a href="{escaped_url}" target="_blank" rel="noopener">{formatted_label}</a>')
+            return _alloc(formatted_label)
+
+        s = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _replace_img, s)
+        s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _replace_link, s)
+        s = html.escape(s, quote=True)
         s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
         s = re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
-        s = re.sub(
-            r"\[([^\]]+)\]\(([^)]+)\)",
-            r'<a href="\2" target="_blank" rel="noopener">\1</a>',
-            s,
-        )
+        for idx in range(len(tokens) - 1, -1, -1):
+            s = s.replace(f"{prefix}{idx}@@", tokens[idx])
         return s
 
     for raw in lines:
@@ -137,16 +211,17 @@ def md_to_html(md: str, title: str = "", subtitle: str = "") -> str:
 
 
 def render_post_html(post: dict, body_html: str) -> str:
-    slug = post["slug"]
-    title = html.escape(post["title"])
-    subtitle = html.escape(post.get("subtitle", ""))
-    desc = html.escape(post.get("description", ""))
-    category = html.escape(post.get("category", "Essays"))
-    language = html.escape(post.get("language", "English"))
-    date = html.escape(post.get("date", ""))
-    reading_time = html.escape(post.get("readingTime", ""))
-    author = html.escape(post.get("author", "Vijaya Acharya"))
+    slug = validate_slug(post["slug"])
+    title = html.escape(post["title"], quote=True)
+    subtitle = html.escape(post.get("subtitle", ""), quote=True)
+    desc = html.escape(post.get("description", ""), quote=True)
+    category = html.escape(post.get("category", "Essays"), quote=True)
+    language = html.escape(post.get("language", "English"), quote=True)
+    date = html.escape(post.get("date", ""), quote=True)
+    reading_time = html.escape(post.get("readingTime", ""), quote=True)
+    author = html.escape(post.get("author", "Vijaya Acharya"), quote=True)
     url = f"{BASE_URL}/writings/{slug}/"
+    escaped_url = html.escape(url, quote=True)
     lang_code = "ne" if "नेपाली" in post.get("language", "") else "en"
     if lang_code == "ne":
         mins = re.search(r"(\d+)", reading_time)
@@ -156,28 +231,33 @@ def render_post_html(post: dict, body_html: str) -> str:
     else:
         author_line = f"By {author}" 
 
-    ld_json = json.dumps(
-        {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": post["title"],
-            "description": post.get("description", ""),
-            "author": {"@type": "Person", "name": post.get("author", "Vijaya Acharya")},
-            "datePublished": post.get("date", ""),
-            "inLanguage": lang_code,
-            "mainEntityOfPage": url,
-            "url": url,
-        },
-        ensure_ascii=False,
+    ld_json = (
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "headline": post["title"],
+                "description": post.get("description", ""),
+                "author": {"@type": "Person", "name": post.get("author", "Vijaya Acharya")},
+                "datePublished": post.get("date", ""),
+                "inLanguage": lang_code,
+                "mainEntityOfPage": url,
+                "url": url,
+            },
+            ensure_ascii=False,
+        )
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
     )
 
     subtitle_html = f'<p class="post-subtitle">{subtitle}</p>' if subtitle else ""
-    audio_src = post.get("audio", "")
+    audio_src = sanitize_url(post.get("audio", ""), allow_root_relative=True)
     audio_html = (
         f'<div class="post-audio">\n'
         f'          <div class="post-audio-label">सुन्नुहोस्</div>\n'
         f'          <audio controls preload="metadata">\n'
-        f'            <source src="{html.escape(audio_src)}" type="audio/mp4" />\n'
+        f'            <source src="{html.escape(audio_src, quote=True)}" type="audio/mp4" />\n'
         f'          </audio>\n'
         f'        </div>'
         if audio_src
@@ -191,11 +271,11 @@ def render_post_html(post: dict, body_html: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title} — jayahos.com</title>
   <meta name="description" content="{desc}" />
-  <link rel="canonical" href="{url}" />
+  <link rel="canonical" href="{escaped_url}" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="{url}" />
+  <meta property="og:url" content="{escaped_url}" />
   <meta property="og:image" content="https://jayahos.com/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{title}" />
@@ -448,9 +528,10 @@ def build_sitemap(posts: list) -> None:
         f"{BASE_URL}/writings/",
     ]
     for p in posts:
-        urls.append(f"{BASE_URL}/writings/{p['slug']}/")
+        slug = validate_slug(p["slug"])
+        urls.append(f"{BASE_URL}/writings/{slug}/")
 
-    items = "\n".join(f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls)
+    items = "\n".join(f"  <url><loc>{html.escape(u, quote=True)}</loc></url>" for u in urls)
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {items}
@@ -487,7 +568,7 @@ def _fmt_vtt_time(sec: float) -> str:
 
 
 def build_vtt_transcript(slug: str, md_text: str, duration: float) -> str:
-    import re
+    slug = validate_slug(slug)
     clean_lines = []
     for raw in md_text.splitlines():
         s = raw.strip()
@@ -515,6 +596,8 @@ def build_vtt_transcript(slug: str, md_text: str, duration: float) -> str:
         t += dt
 
     out_path = WRITINGS_DIR / slug / "transcript.vtt"
+    if not out_path.resolve().is_relative_to(WRITINGS_DIR.resolve()):
+        raise ValueError(f"Transcript path escapes writings directory: {slug!r}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(vtt_lines), encoding="utf-8")
     return f"https://jayahos.com/writings/{slug}/transcript.vtt"
@@ -523,21 +606,28 @@ def build_vtt_transcript(slug: str, md_text: str, duration: float) -> str:
 def build_podcast_rss(posts: list) -> int:
     from datetime import datetime, timezone
     from email.utils import format_datetime
-    from urllib.parse import unquote
 
     items = []
     for p in posts:
-        audio_path = p.get("audio")
+        audio_path = sanitize_url(p.get("audio", ""), allow_root_relative=True)
         if not audio_path:
             continue
-        slug = p["slug"]
-        title = html.escape(p["title"])
-        desc = html.escape(p.get("description", ""))
+        slug = validate_slug(p["slug"])
+        title = html.escape(p["title"], quote=True)
+        desc = html.escape(p.get("description", ""), quote=True)
         link = f"https://jayahos.com/writings/{slug}/"
-        audio_url = f"https://jayahos.com{audio_path}"
-        local_audio = ROOT / unquote(audio_path.lstrip("/"))
-        length = local_audio.stat().st_size if local_audio.exists() else 0
-        duration = _audio_duration_seconds(local_audio) if local_audio.exists() else 180.0
+        if audio_path.startswith("/"):
+            audio_url = f"https://jayahos.com{audio_path}"
+            rel_audio = unquote(urlsplit(audio_path).path).lstrip("/")
+            local_audio = ROOT / rel_audio
+            if not local_audio.resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError(f"Audio path escapes repository root: {audio_path!r}")
+            length = local_audio.stat().st_size if local_audio.exists() else 0
+            duration = _audio_duration_seconds(local_audio) if local_audio.exists() else 180.0
+        else:
+            audio_url = audio_path
+            length = 0
+            duration = 180.0
         md_file = POSTS_SRC / f"{slug}.md"
         transcript_url = (
             build_vtt_transcript(slug, md_file.read_text(encoding="utf-8"), duration)
@@ -545,7 +635,7 @@ def build_podcast_rss(posts: list) -> int:
             else ""
         )
         transcript_tag = (
-            f'\n      <podcast:transcript url="{transcript_url}" type="text/vtt" language="ne"/>'
+            f'\n      <podcast:transcript url="{html.escape(transcript_url, quote=True)}" type="text/vtt" language="ne"/>'
             if transcript_url
             else ""
         )
@@ -554,12 +644,12 @@ def build_podcast_rss(posts: list) -> int:
         items.append(
             "    <item>\n"
             f"      <title>{title}</title>\n"
-            f"      <link>{link}</link>\n"
-            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
-            f"      <pubDate>{pub_date}</pubDate>\n"
+            f"      <link>{html.escape(link, quote=True)}</link>\n"
+            f"      <guid isPermaLink=\"true\">{html.escape(link, quote=True)}</guid>\n"
+            f"      <pubDate>{html.escape(pub_date, quote=True)}</pubDate>\n"
             f"      <description>{desc}</description>\n"
             f"      <itunes:summary>{desc}</itunes:summary>\n"
-            f"      <enclosure url=\"{html.escape(audio_url)}\" length=\"{length}\" type=\"audio/mp4\"/>{transcript_tag}\n"
+            f"      <enclosure url=\"{html.escape(audio_url, quote=True)}\" length=\"{length}\" type=\"audio/mp4\"/>{transcript_tag}\n"
             "    </item>"
         )
 
@@ -593,12 +683,14 @@ def build_podcast_rss(posts: list) -> int:
 def main() -> None:
     posts = json.loads(POSTS_JSON.read_text(encoding="utf-8"))
     for post in posts:
-        slug = post["slug"]
+        slug = validate_slug(post["slug"])
         md_file = POSTS_SRC / f"{slug}.md"
         if not md_file.exists():
             raise FileNotFoundError(f"Missing Markdown file: {md_file}")
         body_html = md_to_html(md_file.read_text(encoding="utf-8"), post.get("title", ""), post.get("subtitle", ""))
         out_dir = WRITINGS_DIR / slug
+        if not out_dir.resolve().is_relative_to(WRITINGS_DIR.resolve()):
+            raise ValueError(f"Output directory escapes writings directory: {slug!r}")
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "index.html").write_text(
             render_post_html(post, body_html), encoding="utf-8"
