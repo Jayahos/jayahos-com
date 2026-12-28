@@ -38,8 +38,9 @@ NEPALI_WEEKDAYS = {
 
 REGION_CUES = {
     "North Carolina": "सुरुमा नर्थ क्यारोलिनाका समाचार।",
-    "USA": "त्यस्तै अमेरिकाका समाचार।",
-    "World": "अब विदेशतिर लागौँ।",
+    "USA": "अब प्रमुख विश्व घटनातर्फ लागौँ।",
+    "World": "अब प्रमुख विश्व घटनातर्फ लागौँ।",
+    "USA & World": "अब प्रमुख विश्व घटनातर्फ लागौँ।",
     "Science & Tech": "अनि विज्ञान र प्रविधिमा आज।",
     "Nepal": "नेपालमा।",
     "Sports": "अनि खेलकुदमा।",
@@ -130,7 +131,11 @@ def build_bulletin_chunks(day: dict) -> list[Chunk]:
                 teasers.append(title if title.endswith(("।", "?", "!", ".")) else title + "।")
             stories.append(summary)
         if stories:
-            non_empty_sections.append(((section.get("name") or "").strip(), stories))
+            sec_name = (section.get("name") or "").strip()
+            if sec_name in ("USA", "World") and non_empty_sections and non_empty_sections[-1][0] in ("USA", "World", "USA & World"):
+                non_empty_sections[-1] = ("USA & World", non_empty_sections[-1][1] + stories)
+            else:
+                non_empty_sections.append((sec_name, stories))
     if not non_empty_sections:
         raise ValueError("No usable news summaries, refusing to publish")
     intro = "\n".join([
