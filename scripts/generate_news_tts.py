@@ -355,7 +355,7 @@ def synthesize_gemini_mp3(chunks: list[Chunk], api_key: str, out_mp3: Path) -> i
         if intro_asset:
             subprocess.run(
                 [
-                    "ffmpeg", "-y", "-i", str(intro_asset), "-t", "5",
+                    "ffmpeg", "-y", "-ss", "11", "-i", str(intro_asset), "-t", "5",
                     "-af", "afade=t=out:st=3.5:d=1.5,volume=0.5,aresample=24000,aformat=channel_layouts=mono",
                     str(intro_wav),
                 ],
