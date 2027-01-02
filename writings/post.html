@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Writing — jayahos.com</title>
+  <title>Writing: jayahos.com</title>
   <meta name="description" content="A piece from Writings on jayahos.com by Vijaya Acharya." />
   <link rel="canonical" href="https://jayahos.com/writings/" />
-  <meta property="og:title" content="Writings — Vijaya Acharya" />
+  <meta property="og:title" content="Writings: Vijaya Acharya" />
   <meta property="og:type" content="article" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -393,7 +393,7 @@
         const meta = posts.find(p => p.slug === slug);
         if (!meta) throw new Error("Metadata not found");
 
-        document.title = `${meta.title} — jayahos.com`;
+        document.title = `${meta.title}: jayahos.com`;
         const canonical = document.querySelector('link[rel="canonical"]');
         if (canonical) canonical.href = `https://jayahos.com/writings/post.html?slug=${encodeURIComponent(slug)}`;
 
